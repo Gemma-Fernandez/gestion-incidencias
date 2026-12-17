@@ -1,0 +1,435 @@
+# Interacciones con Google Antigravity
+
+## 1. Propuesta inicial
+**Objetivo:** obtener una propuesta de arquitectura antes de programar.
+
+## MI INSTRUCCION
+Quiero desarrollar una aplicación web de gestión de incidencias informáticas para un proyecto de grado superior. Todavía NO escribas código ni crees archivos.
+Requisitos:
+- Backend: Node.js con Express y API REST.
+- Base de datos: SQLite, con las tablas usuarios, equipos e incidencias. Cada incidencia pertenece a un usuario y a un equipo.
+- Frontend: HTML, CSS y JavaScript sin framework, consumiendo la API con fetch.
+- CRUD completo de las tres entidades, validación de datos y gestión de errores.
+- Pruebas automatizadas de la API.
+Propón la arquitectura, la estructura de carpetas y el modelo de datos, justificando cada decisión de forma sencilla. Indica también qué dudas debo resolver antes de empezar.
+
+## RESPUESTA de Antigravity
+Aquí tienes una propuesta sólida, sencilla y fácil de defender ante un tribunal de grado superior, sin escribir código ni crear archivos todavía.
+
+---
+
+### 1. Arquitectura propuesta
+
+Te recomiendo una **arquitectura cliente-servidor desacoplada en API REST**, dividida en **capas** dentro del backend:
+
+* **Cliente (Frontend en `public/`)**: HTML, CSS y JavaScript modular (ES Modules en el navegador) que consume la API mediante `fetch`.
+  * *Por qué:* Cumple el requisito de ir sin frameworks y permite separar la lógica de comunicación (`api.js`) de la manipulación del DOM. Servir estos archivos estáticos desde el propio Express simplifica el arranque (`npm start`) y evita problemas de CORS en local.
+* **Servidor API (Backend con Node.js + Express)** organizado en 4 responsabilidades claras:
+  1. **Rutas (`routes/`)**: Mapean cada URL y método HTTP (`GET`, `POST`, `PUT`/`PATCH`, `DELETE`) a su controlador y aplican middlewares de validación.
+  2. **Controladores (`controllers/`)**: Reciben `req` y `res`, llaman a la capa de datos y devuelven el JSON y el código HTTP adecuado (`200`, `201`, `204`, `400`, `404`, `409`, `500`).
+  3. **Repositorios / Modelos (`repositories/`)**: Contienen las consultas SQL parametrizadas contra SQLite.
+  4. **Middlewares (`middlewares/`)**: Captura centralizada de errores y validación de datos de entrada antes de llegar al controlador.
+  * *Por qué:* Evita meter toda la lógica en un único archivo gigante, facilita probar los endpoints sin duplicar código y sigue el estándar que se espera en DAW/DAM.
+* **Base de datos (SQLite)**:
+  * *Driver recomendado:* `better-sqlite3` (API síncrona, muy rápida y sin callbacks anidados) o `sqlite3` + `sqlite` (asíncrono). Importante: activar siempre `PRAGMA foreign_keys = ON` al conectar, porque SQLite las desactiva por defecto.
+* **Separación entre `app.js` y `server.js`**:
+  * `app.js` configura Express, middlewares y rutas y exporta la instancia `app`.
+  * `server.js` importa `app` y hace `app.listen(...)`.
+  * *Por qué:* Es clave para las pruebas automatizadas; así herramientas como `supertest` pueden lanzar peticiones contra `app` en memoria sin tener que levantar puertos ni chocar con el servidor en marcha.
+* **Pruebas automatizadas (`tests/`)**:
+  * Framework ligero (`node --test` nativo de Node o `vitest` / `jest`) junto con `supertest`.
+  * Cada batería de pruebas arranca con una BD SQLite en memoria (`:memory:`) o temporal limpia, aplica el esquema y prueba el CRUD completo + errores (`400`, `404`, `409`) sin tocar tus datos de desarrollo.
+
+---
+
+### 2. Estructura de carpetas
+
+```text
+gestion-incidencias/
+├── data/                     # Archivo .sqlite de desarrollo (ignorado en .gitignore)
+├── public/                   # Frontend estático servido por Express
+│   ├── index.html            # Punto de entrada (o varias vistas HTML si prefieres multipágina)
+│   ├── css/
+│   │   └── styles.css        # Estilos generales y componentes (tablas, formularios, alertas)
+│   └── js/
+│       ├── api.js            # Funciones fetch centralizadas (manejo uniforme de errores HTTP)
+│       ├── main.js           # Navegación/pestañas e inicialización
+│       ├── usuarios.js       # Lógica de UI y eventos del CRUD de usuarios
+│       ├── equipos.js        # Lógica de UI y eventos del CRUD de equipos
+│       └── incidencias.js    # Lógica de UI y eventos del CRUD de incidencias
+├── src/
+│   ├── app.js                # Configuración de Express (json, static, rutas, errorHandler)
+│   ├── server.js             # Arranque del servidor HTTP y cierre limpio
+│   ├── config/
+│   │   └── db.js             # Conexión a SQLite (soporta ruta de archivo o ':memory:' para tests)
+│   ├── db/
+│   │   ├── schema.sql        # Definición DDL de las tablas e índices
+│   │   └── seed.sql          # Datos iniciales de ejemplo para probar la app rápido
+│   ├── middlewares/
+│   │   ├── validate.js       # Ejecución de validaciones de entrada (body/params)
+│   │   └── errorHandler.js   # Middleware global de errores -> respuestas JSON homogéneas
+│   ├── validators/           # Reglas de validación por entidad (ej. con zod o funciones puras)
+│   │   ├── usuario.validator.js
+│   │   ├── equipo.validator.js
+│   │   └── incidencia.validator.js
+│   ├── repositories/         # Consultas SQL parametrizadas (previene inyección SQL)
+│   │   ├── usuario.repo.js
+│   │   ├── equipo.repo.js
+│   │   └── incidencia.repo.js
+│   ├── controllers/          # Lógica HTTP por recurso
+│   │   ├── usuario.controller.js
+│   │   ├── equipo.controller.js
+│   │   └── incidencia.controller.js
+│   └── routes/               # Endpoints REST (/api/usuarios, /api/equipos, /api/incidencias)
+│       ├── usuario.routes.js
+│       ├── equipo.routes.js
+│       └── incidencia.routes.js
+├── tests/                    # Pruebas automatizadas de la API
+│   ├── usuarios.test.js
+│   ├── equipos.test.js
+│   └── incidencias.test.js
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+**Justificación rápida de la estructura:**
+* Separar `public/` de `src/` deja clarísima la frontera entre cliente y servidor.
+* Tener `schema.sql` y `seed.sql` aparte permite recrear la base de datos en desarrollo y en los tests desde la misma fuente de verdad.
+* Agrupar por capas técnicas (`routes`, `controllers`, `repositories`, `validators`) es muy intuitivo cuando solo hay 3 entidades y permite localizar cualquier fallo en segundos.
+
+---
+
+### 3. Modelo de datos (SQLite)
+
+Relaciones principales:
+* `usuarios` (1) ──── (N) `incidencias`
+* `equipos` (1) ──── (N) `incidencias`
+
+#### Tabla `usuarios`
+| Campo | Tipo SQLite | Restricciones | Justificación |
+| :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | `PRIMARY KEY AUTOINCREMENT` | Identificador único numérico |
+| `nombre` | `TEXT` | `NOT NULL` | Nombre completo del usuario |
+| `email` | `TEXT` | `NOT NULL UNIQUE` | Evita duplicados; útil para identificar unívocamente al usuario |
+| `departamento` | `TEXT` | `NOT NULL` | Contexto organizativo (ej. Informática, Administración) |
+| `rol` | `TEXT` | `NOT NULL DEFAULT 'empleado' CHECK (rol IN ('empleado', 'tecnico', 'admin'))` | Distingue quien reporta de quien gestiona |
+| `creado_en` | `TEXT` | `NOT NULL DEFAULT (datetime('now'))` | Auditoría básica en formato ISO |
+
+#### Tabla `equipos`
+| Campo | Tipo SQLite | Restricciones | Justificación |
+| :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | `PRIMARY KEY AUTOINCREMENT` | Identificador único numérico |
+| `codigo` | `TEXT` | `NOT NULL UNIQUE` | Etiqueta de inventario o nº de serie único (ej. `PC-AULA1-04`) |
+| `nombre` | `TEXT` | `NOT NULL` | Descripción corta (ej. "Portátil Dell Latitude") |
+| `tipo` | `TEXT` | `NOT NULL CHECK (tipo IN ('sobremesa', 'portatil', 'impresora', 'red', 'otro'))` | Clasificación controlada sin errores de escritura |
+| `ubicacion` | `TEXT` | `NOT NULL` | Aula, despacho o planta donde está el equipo |
+| `estado` | `TEXT` | `NOT NULL DEFAULT 'operativo' CHECK (estado IN ('operativo', 'en_reparacion', 'baja'))` | Estado físico del equipo |
+| `creado_en` | `TEXT` | `NOT NULL DEFAULT (datetime('now'))` | Fecha de alta |
+
+#### Tabla `incidencias`
+| Campo | Tipo SQLite | Restricciones | Justificación |
+| :--- | :--- | :--- | :--- |
+| `id` | `INTEGER` | `PRIMARY KEY AUTOINCREMENT` | Identificador único numérico |
+| `titulo` | `TEXT` | `NOT NULL` | Resumen breve del problema |
+| `descripcion` | `TEXT` | `NOT NULL` | Detalle completo de lo ocurrido |
+| `estado` | `TEXT` | `NOT NULL DEFAULT 'abierta' CHECK (estado IN ('abierta', 'en_progreso', 'resuelta', 'cerrada'))` | Ciclo de vida de la incidencia |
+| `prioridad` | `TEXT` | `NOT NULL DEFAULT 'media' CHECK (prioridad IN ('baja', 'media', 'alta', 'critica'))` | Permite ordenar y filtrar por urgencia |
+| `usuario_id` | `INTEGER` | `NOT NULL`, `FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE RESTRICT` | Obliga a pertenecer a un usuario existente |
+| `equipo_id` | `INTEGER` | `NOT NULL`, `FOREIGN KEY (equipo_id) REFERENCES equipos(id) ON DELETE RESTRICT` | Obliga a pertenecer a un equipo existente |
+| `creado_en` | `TEXT` | `NOT NULL DEFAULT (datetime('now'))` | Cuándo se abrió |
+| `actualizado_en` | `TEXT` | `NOT NULL DEFAULT (datetime('now'))` | Última modificación |
+
+**Decisiones clave sobre el modelo y la API:**
+* Usar `ON DELETE RESTRICT` en ambas claves foráneas protege el historial: si alguien intenta borrar un usuario o un equipo con incidencias, SQLite lanza un error de restricción y la API responde con `409 Conflict` explicando el motivo.
+* En el `GET /api/incidencias`, conviene hacer `JOIN` con `usuarios` y `equipos` para devolver tanto los IDs como el nombre del usuario y el código/nombre del equipo, ahorrando peticiones extra al frontend.
+* Validar en el backend antes del `INSERT`/`UPDATE` que `usuario_id` y `equipo_id` existen para devolver un `400` o `404` claro en lugar de un `500` genérico de SQLite.
+
+---
+
+### 4. Dudas que debes resolver antes de empezar
+
+Definir estas 6 cuestiones ahora te evitará rehacer rutas, tablas o pantallas a mitad del proyecto:
+
+1. **¿Habrá autenticación (login/JWT/sesiones) o acceso directo?**
+   * *Impacto:* Si es sin login, el formulario de incidencia tiene un desplegable para elegir `usuario_id`. Si hay login, habrá que añadir `password_hash` a `usuarios`, rutas `/api/auth` y protección de endpoints.
+2. **¿Un único usuario por incidencia o también técnico asignado?**
+   * *Impacto:* En el enunciado dices "cada incidencia pertenece a un usuario y a un equipo". Si además quieres saber qué técnico la atiende, habría que añadir un campo opcional `tecnico_id` (`REFERENCES usuarios(id)`).
+3. **¿Cómo debe comportarse el borrado de usuarios o equipos con incidencias?**
+   * *Opciones:* Impedirlo con `409 Conflict` (`ON DELETE RESTRICT`, la más recomendable en gestión real), hacer borrado lógico (`activo = 0`) o borrar en cascada (`ON DELETE CASCADE`, arriesgado porque elimina historial).
+4. **¿Qué estados y prioridades exactos quieres permitir y qué filtros necesita el listado?**
+   * *Impacto:* Determina los `CHECK` de SQLite, la validación de la API y los query params del `GET /api/incidencias` (ej. `?estado=abierta&prioridad=alta&equipo_id=3`).
+5. **¿El frontend será una SPA (una sola página con pestañas) o varias páginas HTML?**
+   * *Impacto:* Una sola página (`index.html`) con secciones/pestañas es más fluida con `fetch`, mientras que multipágina (`usuarios.html`, `equipos.html`, `incidencias.html`) divide mejor el HTML si prefieres archivos pequeños.
+6. **¿Qué librerías de validación y testing te permiten o exigen en el centro?**
+   * *Impacto:* Confirmar versión de Node.js disponible y si prefieres cero dependencias extra en validación/tests (funciones puras + `node --test`) o librerías estándar muy valoradas como `zod` + `vitest`/`jest` + `supertest`.
+
+Si me respondes a estos puntos (o me confirmas con qué opciones te quedas), el siguiente paso puede ser definir exactamente los endpoints de la API y empezar con el esquema de base de datos cuando tú me lo indiques.
+
+## MI DECISION
+Estas son mis deciciones:
+Respecto a la pregunta numero 1- No habrá autenticacion, será acceso directo. Sin login.
+2- un unico usuario por incidencia, nada de tecnicos.
+3- Impedirlo, si queremos borrar un usuario o equipo con incidencias asociadas no se podrá, se mostrara un mensaje  claro y error 409.
+4- Estados: abierta (por defecto), en_proceso, resuelta y cerrada. Prioridades: baja, media (por defecto), alta y critica. El listado de incidencias se podrá filtrar por estado, prioridad, usuario_id y equipo_id, y los filtros se podrán combinar.
+5- El frontend será una sola página (index.html) con pestañas para incidencias, usuarios y equipos. El JavaScript separado en módulos: 1 por entidad, más 1 para llamadas a la API y otro para los componentes comunes.
+6-  El centro no exige librerías concretas. Mi versión de Node.js es. La validación se hará con funciones propias, sin librerías, y las pruebas con node --test, usando una base de datos separada de la de desarrollo.
+
+Actualiza la propuesta con estas decisiones y dime si queda alguna duda. Todavía no escribas código ni crees archivos.
+
+![Captura](02-propuesta.png)
+
+## 2. Propuestas posteriores
+
+## RESPUESTA de Antigravity
+
+Aquí tienes la propuesta actualizada con todas tus decisiones. Todavía no he creado ningún archivo ni escrito código.
+
+---
+
+### 1. Arquitectura actualizada
+
+* **Sin autenticación (acceso directo):** La API y el frontend no tendrán login ni sesiones. En el formulario de creación/edición de incidencias se elegirá directamente el usuario y el equipo mediante selectores cargados desde la API.
+* **Backend en capas (Node.js + Express):**
+  * **Rutas (`routes/`):** Definen los endpoints `/api/usuarios`, `/api/equipos` y `/api/incidencias` y conectan validadores con controladores.
+  * **Validadores propios (`validators/` + `middlewares/validate.js`):** Funciones puras escritas sin librerías externas para validar tipos, campos obligatorios, formatos (ej. email), valores permitidos en enums, IDs numéricos de ruta y los parámetros de filtrado en el listado de incidencias.
+  * **Controladores (`controllers/`):** Coordinan la petición/respuesta HTTP y devuelven códigos de estado consistentes (`200`, `201`, `204`, `400`, `404`, `409`, `500`).
+  * **Repositorios (`repositories/`):** Consultas SQL parametrizadas contra SQLite, con `PRAGMA foreign_keys = ON` siempre activo.
+  * **Gestor global de errores (`middlewares/errorHandler.js`):** Centraliza errores de validación, recursos no encontrados y restricciones de SQLite (como duplicados o claves foráneas `RESTRICT` -> **`409 Conflict`** con mensaje claro).
+* **Frontend SPA (`public/index.html` + JS modular nativo):**
+  * Una sola página con navegación por pestañas (**Incidencias**, **Usuarios**, **Equipos**).
+  * JS organizado con `<script type="module">` siguiendo exactamente tu división:
+    * `api.js`: cliente `fetch` centralizado (envía JSON, parsea respuestas y propaga errores de la API de forma uniforme).
+    * `components.js`: componentes reutilizables de interfaz (mensajes de error/éxito, badges de estado/prioridad, diálogo de confirmación de borrado, formateo de fechas, estados vacíos).
+    * `incidencias.js`, `usuarios.js`, `equipos.js`: un módulo por entidad para renderizar su tabla, gestionar formularios y filtros.
+    * `main.js`: coordinador ligero de arranque y cambio de pestañas (para cargar/refrescar los datos de la pestaña activa y actualizar los desplegables cuando cambien usuarios o equipos).
+* **Pruebas automatizadas (`node --test`):**
+  * `app.js` exporta la instancia de Express sin abrir el puerto (eso queda en `server.js`).
+  * Los tests usan `node --test` y una **base de datos SQLite completamente separada** de la de desarrollo (creada en memoria `:memory:` o en un archivo temporal de test que se inicializa con `schema.sql` y se limpia al terminar).
+
+---
+
+### 2. Estructura de carpetas actualizada
+
+```text
+gestion-incidencias/
+├── data/                         # BD SQLite de desarrollo (ignorada en .gitignore)
+├── public/                       # Frontend SPA servido estáticamente por Express
+│   ├── index.html                # Única página HTML con las 3 pestañas
+│   ├── css/
+│   │   └── styles.css            # Estilos globales, pestañas, tablas, formularios, badges y alertas
+│   └── js/
+│       ├── api.js                # Módulo de llamadas fetch a la API
+│       ├── components.js         # Componentes comunes (alertas, confirmaciones, badges, helpers DOM)
+│       ├── main.js               # Inicialización de la SPA y cambio de pestañas
+│       ├── incidencias.js        # Módulo de entidad: listado, filtros combinados y CRUD de incidencias
+│       ├── usuarios.js           # Módulo de entidad: listado y CRUD de usuarios
+│       └── equipos.js            # Módulo de entidad: listado y CRUD de equipos
+├── src/
+│   ├── app.js                    # Configuración de Express (static, json, rutas, errorHandler)
+│   ├── server.js                 # Arranque del servidor HTTP e inicialización de la BD de desarrollo
+│   ├── config/
+│   │   └── db.js                 # Factoría de conexión SQLite (acepta ruta de archivo o ':memory:')
+│   ├── db/
+│   │   ├── schema.sql            # DDL de usuarios, equipos e incidencias + índices
+│   │   └── seed.sql              # Datos iniciales opcionales para desarrollo
+│   ├── middlewares/
+│   │   ├── validate.js           # Ejecuta funciones de validación y devuelve 400 con detalle
+│   │   └── errorHandler.js       # Convierte errores de negocio/SQLite en JSON + código HTTP (404, 409, 500)
+│   ├── validators/               # Funciones propias de validación (sin librerías)
+│   │   ├── common.validator.js   # Helpers reutilizables (entero positivo, texto no vacío, email, enum)
+│   │   ├── usuario.validator.js
+│   │   ├── equipo.validator.js
+│   │   └── incidencia.validator.js
+│   ├── repositories/             # Acceso a datos SQLite con consultas parametrizadas
+│   │   ├── usuario.repo.js
+│   │   ├── equipo.repo.js
+│   │   └── incidencia.repo.js    # Incluye consultas dinámicas seguras para filtros combinados
+│   ├── controllers/
+│   │   ├── usuario.controller.js
+│   │   ├── equipo.controller.js
+│   │   └── incidencia.controller.js
+│   └── routes/
+│       ├── usuario.routes.js
+│       ├── equipo.routes.js
+│       └── incidencia.routes.js
+├── tests/                        # Pruebas con `node --test` usando BD separada
+│   ├── helpers/
+│   │   └── testContext.js        # Levanta app + BD de test aislada para cada suite
+│   ├── usuarios.test.js
+│   ├── equipos.test.js
+│   └── incidencias.test.js
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+---
+
+### 3. Modelo de datos y endpoints actualizados
+
+#### Tablas SQLite (`PRAGMA foreign_keys = ON`)
+
+1. **`usuarios`**
+   * `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
+   * `nombre` (`TEXT NOT NULL`)
+   * `email` (`TEXT NOT NULL UNIQUE`)
+   * `departamento` (`TEXT NOT NULL`)
+   * `creado_en` (`TEXT NOT NULL DEFAULT (datetime('now'))`)
+   *(Nota: al descartar login y técnicos, he quitado `rol`; te lo confirmo en las dudas).*
+
+2. **`equipos`**
+   * `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
+   * `codigo` (`TEXT NOT NULL UNIQUE`) — identificador de inventario (ej. `PC-101`)
+   * `nombre` (`TEXT NOT NULL`)
+   * `tipo` (`TEXT NOT NULL CHECK (tipo IN ('sobremesa', 'portatil', 'impresora', 'red', 'otro'))`)
+   * `ubicacion` (`TEXT NOT NULL`)
+   * `estado` (`TEXT NOT NULL DEFAULT 'operativo' CHECK (estado IN ('operativo', 'en_reparacion', 'baja'))`)
+   * `creado_en` (`TEXT NOT NULL DEFAULT (datetime('now'))`)
+
+3. **`incidencias`**
+   * `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
+   * `titulo` (`TEXT NOT NULL`)
+   * `descripcion` (`TEXT NOT NULL`)
+   * `estado` (`TEXT NOT NULL DEFAULT 'abierta' CHECK (estado IN ('abierta', 'en_proceso', 'resuelta', 'cerrada'))`)
+   * `prioridad` (`TEXT NOT NULL DEFAULT 'media' CHECK (prioridad IN ('baja', 'media', 'alta', 'critica'))`)
+   * `usuario_id` (`INTEGER NOT NULL`, `FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE RESTRICT`)
+   * `equipo_id` (`INTEGER NOT NULL`, `FOREIGN KEY (equipo_id) REFERENCES equipos(id) ON DELETE RESTRICT`)
+   * `creado_en` (`TEXT NOT NULL DEFAULT (datetime('now'))`)
+   * `actualizado_en` (`TEXT NOT NULL DEFAULT (datetime('now'))`)
+
+#### Comportamiento clave de la API
+* **CRUD de las 3 entidades:** `GET` (listado y por `:id`), `POST`, `PUT` (o `PATCH`) y `DELETE` en `/api/usuarios`, `/api/equipos` y `/api/incidencias`.
+* **Filtros combinables en `GET /api/incidencias`:**
+  * Acepta `?estado=...&prioridad=...&usuario_id=...&equipo_id=...` en cualquier combinación.
+  * El repositorio construirá dinámicamente la cláusula `WHERE` uniendo con `AND` solo los filtros presentes (siempre con parámetros `?`, nunca concatenando valores).
+  * Si un filtro trae un valor inválido (ej. `estado=inventado` o `usuario_id=abc`), el validador devolverá `400 Bad Request`.
+* **Regla de borrado (`409 Conflict`):**
+  * Al hacer `DELETE /api/usuarios/:id` o `DELETE /api/equipos/:id`, si existen incidencias asociadas, `ON DELETE RESTRICT` lo impedirá (y además se puede comprobar explícitamente para devolver un mensaje claro tipo `"No se puede eliminar el usuario porque tiene N incidencia(s) asociada(s)"` con estado HTTP `409`).
+  * El frontend mostrará ese mensaje claramente en pantalla sin romper la interfaz.
+
+---
+
+### 4. Dudas que quedan por resolver antes de empezar
+
+1. **Tu versión exacta de Node.js (se cortó el número en tu mensaje):**
+   * En tu mensaje ponía *"Mi versión de Node.js es."* sin el número. En este equipo hay instalada la versión `v24.11.1`.
+   * *Qué necesito confirmar:* ¿El proyecto debe funcionar solo en esa versión (`v24.11.1`), o también en otra versión distinta del aula/servidor del centro (por ejemplo Node 20)? Esto define:
+     * **Driver SQLite:** `better-sqlite3` (muy estable en cualquier versión, aunque requiere compilar addon nativo al instalar) frente a `node:sqlite` (incluido de serie en Node 24 sin dependencias externas, pero marcado como experimental y ausente en Node 20).
+     * **Peticiones en los tests:** usar `supertest` (dependencia de desarrollo estándar) o usar el `fetch` nativo de Node levantando el servidor en un puerto aleatorio (`listen(0)`).
+2. **Campos definitivos de `usuarios` y `equipos`:**
+   * En `usuarios`, al no haber login ni técnicos, ¿te parece bien dejar `nombre`, `email` (único) y `departamento`, o quieres añadir algún campo (ej. `telefono` o `rol`)?
+   * En `equipos`, ¿te encajan `codigo` (único), `nombre`, `tipo`, `ubicacion` y `estado`?
+3. **Detalles de edición y orden en `incidencias`:**
+   * Al editar una incidencia existente, ¿se podrá cambiar también el usuario y el equipo asignados (`usuario_id` / `equipo_id`), o solo `titulo`, `descripcion`, `estado` y `prioridad`?
+   * ¿Se permite cambiar entre cualquier par de estados libremente (por ejemplo, reabrir una `cerrada` pasando a `en_proceso`)?
+   * ¿En qué orden prefieres ver el listado por defecto (por ejemplo, las incidencias más recientes primero, `creado_en DESC`)?
+
+En cuanto me confirmes estos tres puntos, cerramos el diseño definitivo y pasamos a implementar cuando me des luz verde.
+
+![Captura](02b-decisiones.png)
+
+
+## MI DECISION
+1-De Node.js usa la version que hay instalada en este equipo, la v24.11.1 
+2-Respecto a los campos: 
+-Usuarios: nombre, email y departamento. Sin login, un rol no serviría para nada.
+-Equipos: codigo, nombre, tipo y ubicacion. Quitaría estado: se confunde con el de la incidencia y añade trabajo. 
+Email y codigo que sean unicos como has dicho. Todas las tablas tendran id como clave primaria.
+3- Al editar una incidencia se podrán cambiar todos sus campos, incluidos usuario_id y equipo_id, excepto id y creado_en. Se permite cambiar libremente entre estados. 
+Con esto el diseño queda cerrado. Todavía NO implementes nada: el siguiente paso será crear solo el archivo PLAN.md, y después las Skills. Espera mi próxima instrucción y dime si tienes alguna duda mas.
+
+## RESPUESTA de Antigravity
+Error: API error (attempt 1): transport error (Unavailable, HTTP 503): No capacity available for model gemini-4-hydrogen-high on the server: UNAVAILABLE (code 503): No capacity available for model gemini-4-hydrogen-high on the server (Error ID: c23ef044-cba9-423e-b222-e1ebf892d49d-11-2010)
+
+Error: API error (attempt 2): transport error (Unavailable, HTTP 503): No capacity available for model gemini-4-hydrogen-high on the server: UNAVAILABLE (code 503): No capacity available for model gemini-4-hydrogen-high on the server (Error ID: c23ef044-cba9-423e-b222-e1ebf892d49d-12-2010)
+
+Perfecto, el diseño funcional y de datos queda totalmente cerrado con esos ajustes:
+
+* **Entorno:** Node.js `v24.11.1`.
+* **Modelo de datos:**
+  * `usuarios`: `id`, `nombre`, `email` (`UNIQUE`), `departamento`, `creado_en`.
+  * `equipos`: `id`, `codigo` (`UNIQUE`), `nombre`, `tipo`, `ubicacion`, `creado_en` (sin campo `estado`).
+  * `incidencias`: `id`, `titulo`, `descripcion`, `estado` (`abierta` por defecto, `en_proceso`, `resuelta`, `cerrada`), `prioridad` (`baja`, `media` por defecto, `alta`, `critica`), `usuario_id`, `equipo_id`, `creado_en`, `actualizado_en`.
+* **Reglas:** Edición completa de incidencias (incluidos `usuario_id` y `equipo_id`, salvo `id` y `creado_en`), transiciones de estado libres, filtros combinables en `GET /api/incidencias` y borrado bloqueado con `409 Conflict` si hay incidencias asociadas.
+
+Solo me quedan **3 detalles menores** por confirmar antes de redactar `PLAN.md` (si no me dices lo contrario, usaré la opción recomendada entre paréntesis):
+
+1. **Driver SQLite y cliente de pruebas en Node `v24.11.1`:**
+   * ¿Prefieres **`better-sqlite3`** (estándar y estable en proyectos Express) o **`node:sqlite`** (nativo en Node 24, sin instalar addons nativos, aunque con aviso experimental)? *(Recomendado: `better-sqlite3`, salvo que prefieras evitar dependencias compiladas).*
+   * En los tests con `node --test`, ¿usamos **`fetch` nativo** contra puerto aleatorio `listen(0)` (cero dependencias de test) o **`supertest`**? *(Recomendado: `fetch` nativo o `supertest`, ambos quedan muy limpios).*
+2. **Lista de `tipo` en `equipos` y ordenación por defecto:**
+   * ¿Mantenemos la lista cerrada `sobremesa`, `portatil`, `impresora`, `red`, `otro`?
+   * En el listado de incidencias, ¿ordenamos por **`creado_en DESC, id DESC`** (más recientes primero)?
+3. **Sobre el paso posterior de las Skills:**
+   * Cuando pasemos a ese punto después de `PLAN.md`, ¿las skills irán dentro del propio repositorio (para documentar/guiar convenciones de API, frontend o tests del proyecto)?
+
+No he creado ni modificado ningún archivo. Quedo a la espera de tus respuestas o de que me des luz verde para crear `PLAN.md`.
+
+![Captura](02c-decisiones.png)
+
+## 3. Plan
+
+## MI INSTRUCCION
+Respondo a los últimos detalles y te doy luz verde para crear SOLO el archivo PLAN.md:
+-Driver: better-sqlite3. Pruebas: node --test con supertest.
+-Tipos de equipo: sobremesa, portatil, impresora, red y otro.
+-Listado de incidencias ordenado por creado_en DESC, id DESC.
+-Las Skills irán dentro del repositorio, en .agents/skills/.
+-La base de datos de desarrollo será data/incidencias.db, para que la ignore el .gitignore actual (*.db).
+-Para editar se usará PUT con el registro completo, no PATCH.
+
+Crea PLAN.md en la raíz del proyecto, en español, con estos apartados:
+1. Descripción de la aplicación.
+2. Funcionalidades que se implementarán.
+3. Tecnologías seleccionadas y justificación, indicando que no se usa framework en el frontend y por qué.
+4. Arquitectura propuesta y estructura de carpetas, incluyendo .agents/skills/ y evidencias/.
+5. Modelo de datos: tablas, campos, tipos, restricciones, relaciones y un diagrama entidad-relación en Mermaid.
+6. Endpoints de la API: método, ruta, descripción y códigos de estado.
+7. Criterios comprobables para verificar que la aplicación funciona.
+
+## RESPUESTA de Antigravity
+
+He creado únicamente el archivo [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md) en la raíz del proyecto, en español y con los 8 apartados solicitados:
+
+1. **Descripción de la aplicación** (acceso directo sin login).
+2. **Funcionalidades** (CRUD completo de las 3 entidades, `PUT` completo, filtros combinables, validación y bloqueo de borrado `409`).
+3. **Tecnologías seleccionadas y justificación** (Node.js `v24.11.1`, Express, `better-sqlite3` sobre `data/incidencias.db`, validación propia sin librerías, `node --test` + `supertest` y justificación explícita de frontend sin framework).
+4. **Arquitectura y estructura de carpetas**, incluyendo `.agents/skills/` y `evidencias/`.
+5. **Modelo de datos** (`usuarios`, `equipos` e `incidencias` con restricciones, relaciones y diagrama ER en Mermaid).
+6. **Endpoints de la API** con métodos, rutas, descripciones y códigos de estado HTTP.
+7. **Criterios comprobables** de verificación.
+8. **Fases de desarrollo en orden**, situando la creación de las Skills en `.agents/skills/` antes de escribir código.
+
+No se ha creado ningún otro archivo ni escrito código de la aplicación. Quedo a la espera de tu próxima instrucción para pasar a las Skills o ajustar cualquier punto del plan.
+
+![Captura](03-plan.png)
+
+## MI DECISION
+He revisado PLAN.md y quiero corregir estos puntos. Modifica SOLO ese archivo:
+1.Sección 3: el backend usará ES Modules ("type": "module"), no CommonJS.
+2.Sección 3: no usar framework en el frontend es una decisión propia, no un requisito. El enunciado solo dice que no es necesario.
+3.Los datos de prueba (seed.sql) son obligatorios, no opcionales. Se cargarán con "npm run seed". Corrígelo en las secciones donde aparezca.
+4.La aplicación creará la carpeta data/ automáticamente si no existe, porque Git no guarda carpetas vacías. Añádelo a la arquitectura y a los criterios de la sección 7.
+5.Diagrama Mermaid: cambia las etiquetas a USUARIOS "abre" INCIDENCIAS y EQUIPOS "tiene" INCIDENCIAS.
+6.Sección 6: usuarios ordenados por nombre y equipos ordenados por codigo.
+7.Sección 6, POST /api/incidencias: si usuario_id o equipo_id no existen se devuelve 400. Elimina el 404 de ese endpoint.
+Al terminar, resume qué líneas has cambiado. No crees otros archivos ni escribas código.
+
+## RESPUESTA de Antigravity
+Analyzed PLAN.md:L1-278
+Edited PLAN.md
+Analyzed PLAN.md:L1-280
+
+He actualizado únicamente [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md) sin crear otros archivos ni escribir código. Este es el resumen de las líneas modificadas:
+
+* [Línea 44](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L44): Se especifica que el backend usará **ES Modules (`"type": "module"`)** y no CommonJS.
+* [Línea 49](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L49): Se aclara que no usar framework en el frontend es una decisión propia y didáctica, no un requisito del enunciado.
+* [Líneas 69–70](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L69-L70), [línea 78](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L78) y [línea 98](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L98): Se añade que la aplicación creará `data/` automáticamente si no existe (porque Git no guarda carpetas vacías) y que `seed.sql` contiene datos de prueba obligatorios cargados con `npm run seed`.
+* [Líneas 179–180](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L179-L180): Se actualizan las etiquetas del diagrama Mermaid a `USUARIOS ||--o{ INCIDENCIAS : "abre"` y `EQUIPOS ||--o{ INCIDENCIAS : "tiene"`.
+* [Línea 221](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L221) y [línea 230](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L230): Se fija la ordenación de `GET /api/usuarios` por `nombre` y de `GET /api/equipos` por `codigo`.
+* [Línea 241](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L241): En `POST /api/incidencias`, se elimina el `404` y queda `400` cuando `usuario_id` o `equipo_id` no existen.
+* [Líneas 251–254](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L251-L254): Se actualiza el criterio 1 de la sección 7 para comprobar la creación automática de `data/` y la carga obligatoria de `src/db/seed.sql` con `npm run seed`.
+* [Línea 276](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L276): Se actualiza la Fase 3 con `"type": "module"`, el script `seed`, la creación automática de `data/` y el `seed.sql` obligatorio.
+
+![Captura](03b-correcciones-plan.png)
