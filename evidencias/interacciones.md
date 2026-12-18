@@ -576,3 +576,236 @@ En cuanto me confirmes que estás de acuerdo, creo estos 5 archivos y ejecuto `n
 ![Captura](06-propuesta-bd.png)
 
 ![Captura](07-bd-creada.png)
+
+## LA API
+
+## MI INSTRUCCION
+Ahora toca la API. Usa la skill crear-endpoint-rest y sigue sus pasos al pie de la letra.
+Vamos a empezar solo con los usuarios, para ver que todo funciona antes de hacer el resto. Necesito:
+-Lo que sirve para todas las entidades: las validaciones comunes, el middleware que valida y el que gestiona los errores.
+-Todo lo de usuarios: repositorio, validador, controlador y rutas.
+-app.js y server.js. Al arrancar, que cree las tablas si no existen.
+Antes de borrar un usuario, comprueba si tiene incidencias y, si las tiene, devuelve un 409 con un mensaje que diga cuántas tiene.
+Cuando acabes, arranca el servidor y prueba con curl estos casos:
+1. Listar los usuarios.
+2. Ver uno que existe y otro que no.
+3. Crear uno bien, uno con el email repetido y otro con los campos vacíos.
+4. Editar uno.
+5. Borrar uno que tenga incidencias y otro que no tenga ninguna.
+
+Enséñame qué respuesta y qué código da cada caso. Después, vuelve a dejar los datos como estaban con npm run seed. De equipos, incidencias y la parte visual, nada todavía.
+
+## RESPUESTA de Antigravity
+Analyzed SKILL.md:L1-166
+Created common.validator.js
+Created errorHandler.js
+Created validate.js
+Created usuario.repo.js
+Created usuario.validator.js
+Created usuario.controller.js
+Created usuario.routes.js
+Created app.js
+Created server.js
+Canceled start Express API server
+Ran test GET all usuarios with curl · Exited with code 7
+Ran test GET existing usuario with curl · Exited with code 7
+Ran test GET non-existent usuario with curl · Exited with code 7
+Checked task Start Express API server
+Ran test GET all usuarios with curl
+
+Error: API error (attempt 1): transport error (Unavailable, HTTP 503): No capacity available for model gemini-4-hydrogen-high on the server: UNAVAILABLE (code 503): No capacity available for model gemini-4-hydrogen-high on the server (Error ID: c23ef044-cba9-423e-b222-e1ebf892d49d-106-2010)
+
+Ran test GET existing usuario with curl
+Ran test GET non-existent usuario with curl
+Ran test POST create valid usuario with curl
+Ran test POST duplicate email usuario with curl
+Ran test POST empty fields usuario with curl
+
+Error: API error (attempt 1): transport error (Unavailable, HTTP 503): No capacity available for model gemini-4-hydrogen-high on the server: UNAVAILABLE (code 503): No capacity available for model gemini-4-hydrogen-high on the server (Error ID: c23ef044-cba9-423e-b222-e1ebf892d49d-113-2010)
+
+Ran test PUT update usuario with curl
+Ran test DELETE usuario with incidencias with curl
+Ran test DELETE usuario without incidencias with curl
+Killed task Start Express API server
+Ran restore database with seed script
+
+Siguiendo [crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md) paso a paso, he implementado las piezas comunes de la API, el recurso completo `/api/usuarios`, `app.js` y `server.js` (sin tocar equipos, incidencias ni la parte visual).
+
+### Archivos creados
+* **Comunes:** [common.validator.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/validators/common.validator.js), [validate.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/middlewares/validate.js) y [errorHandler.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/middlewares/errorHandler.js).
+* **Usuarios:** [usuario.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/usuario.repo.js), [usuario.validator.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/validators/usuario.validator.js), [usuario.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/usuario.controller.js) y [usuario.routes.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/routes/usuario.routes.js).
+* **Aplicación y servidor:** [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) y [server.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/server.js) (que inicializa la BD con `initDatabase()` creando las tablas si no existen).
+
+---
+
+### Resultados de las pruebas con `curl`
+
+1. **Listar los usuarios (`GET /api/usuarios`) → `200`**
+   ```json
+   [{"id":2,"nombre":"Carlos Ruiz Navarro","email":"carlos.ruiz@centro.es","departamento":"Administración","creado_en":"2026-12-01 09:00:00"},{"id":3,"nombre":"Elena Díaz Morales","email":"elena.diaz@centro.es","departamento":"Dirección","creado_en":"2026-12-02 10:15:00"},{"id":4,"nombre":"Javier López Serrano","email":"javier.lopez@centro.es","departamento":"Comercial","creado_en":"2026-12-03 11:45:00"},{"id":1,"nombre":"Laura Martín Gómez","email":"laura.martin@centro.es","departamento":"Informática","creado_en":"2026-12-01 08:30:00"},{"id":5,"nombre":"Sofía Herrera Blanco","email":"sofia.herrera@centro.es","departamento":"Recursos Humanos","creado_en":"2026-12-04 12:00:00"}]
+   ```
+
+2. **Ver uno que existe y otro que no:**
+   * **Existe (`GET /api/usuarios/1`) → `200`**
+     ```json
+     {"id":1,"nombre":"Laura Martín Gómez","email":"laura.martin@centro.es","departamento":"Informática","creado_en":"2026-12-01 08:30:00"}
+     ```
+   * **No existe (`GET /api/usuarios/999`) → `404`**
+     ```json
+     {"error":"Usuario no encontrado","details":[]}
+     ```
+
+3. **Crear uno bien, uno con email repetido y otro con campos vacíos (`POST /api/usuarios`):**
+   * **Válido → `201`**
+     ```json
+     {"id":6,"nombre":"Miguel Torres Vega","email":"miguel.torres@centro.es","departamento":"Soporte","creado_en":"2026-12-18 12:30:53"}
+     ```
+   * **Email repetido (`laura.martin@centro.es`) → `409`**
+     ```json
+     {"error":"Ya existe un usuario con ese email","details":[{"campo":"email","mensaje":"El email ya está registrado"}]}
+     ```
+   * **Campos vacíos (`""`) → `400`**
+     ```json
+     {"error":"Datos de entrada inválidos","details":[{"campo":"nombre","mensaje":"El campo nombre es obligatorio"},{"campo":"email","mensaje":"El campo email es obligatorio"},{"campo":"departamento","mensaje":"El campo departamento es obligatorio"}]}
+     ```
+
+4. **Editar uno (`PUT /api/usuarios/6`) → `200`**
+   ```json
+   {"id":6,"nombre":"Miguel Torres Vega","email":"m.torres@centro.es","departamento":"Sistemas","creado_en":"2026-12-18 12:30:53"}
+   ```
+
+5. **Borrar uno con incidencias y otro sin incidencias:**
+   * **Con incidencias (`DELETE /api/usuarios/1`) → `409`**
+     ```json
+     {"error":"No se puede eliminar el usuario porque tiene 3 incidencias asociadas","details":[]}
+     ```
+   * **Sin incidencias (`DELETE /api/usuarios/5`) → `204`** *(sin cuerpo)*
+
+---
+
+### Restauración final
+Analyzed SKILL.md:L1-166
+Created common.validator.js
+Created errorHandler.js
+Created validate.js
+Created usuario.repo.js
+Created usuario.validator.js
+Created usuario.controller.js
+Created usuario.routes.js
+Created app.js
+Created server.js
+Canceled start Express API server
+Ran test GET all usuarios with curl · Exited with code 7
+Ran test GET existing usuario with curl · Exited with code 7
+Ran test GET non-existent usuario with curl · Exited with code 7
+Checked task Start Express API server
+Ran test GET all usuarios with curl
+
+Error: API error (attempt 1): transport error (Unavailable, HTTP 503): No capacity available for model gemini-4-hydrogen-high on the server: UNAVAILABLE (code 503): No capacity available for model gemini-4-hydrogen-high on the server (Error ID: c23ef044-cba9-423e-b222-e1ebf892d49d-106-2010)
+
+Ran test GET existing usuario with curl
+Ran test GET non-existent usuario with curl
+Ran test POST create valid usuario with curl
+Ran test POST duplicate email usuario with curl
+Ran test POST empty fields usuario with curl
+
+Error: API error (attempt 1): transport error (Unavailable, HTTP 503): No capacity available for model gemini-4-hydrogen-high on the server: UNAVAILABLE (code 503): No capacity available for model gemini-4-hydrogen-high on the server (Error ID: c23ef044-cba9-423e-b222-e1ebf892d49d-113-2010)
+
+Ran test PUT update usuario with curl
+Ran test DELETE usuario with incidencias with curl
+Ran test DELETE usuario without incidencias with curl
+Killed task Start Express API server
+Ran restore database with seed script
+
+Siguiendo [crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md) paso a paso, he implementado las piezas comunes de la API, el recurso completo `/api/usuarios`, `app.js` y `server.js` (sin tocar equipos, incidencias ni la parte visual).
+
+### Archivos creados
+* **Comunes:** [common.validator.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/validators/common.validator.js), [validate.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/middlewares/validate.js) y [errorHandler.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/middlewares/errorHandler.js).
+* **Usuarios:** [usuario.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/usuario.repo.js), [usuario.validator.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/validators/usuario.validator.js), [usuario.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/usuario.controller.js) y [usuario.routes.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/routes/usuario.routes.js).
+* **Aplicación y servidor:** [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) y [server.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/server.js) (que inicializa la BD con `initDatabase()` creando las tablas si no existen).
+
+---
+
+### Resultados de las pruebas con `curl`
+
+1. **Listar los usuarios (`GET /api/usuarios`) → `200`**
+   ```json
+   [{"id":2,"nombre":"Carlos Ruiz Navarro","email":"carlos.ruiz@centro.es","departamento":"Administración","creado_en":"2026-12-01 09:00:00"},{"id":3,"nombre":"Elena Díaz Morales","email":"elena.diaz@centro.es","departamento":"Dirección","creado_en":"2026-12-02 10:15:00"},{"id":4,"nombre":"Javier López Serrano","email":"javier.lopez@centro.es","departamento":"Comercial","creado_en":"2026-12-03 11:45:00"},{"id":1,"nombre":"Laura Martín Gómez","email":"laura.martin@centro.es","departamento":"Informática","creado_en":"2026-12-01 08:30:00"},{"id":5,"nombre":"Sofía Herrera Blanco","email":"sofia.herrera@centro.es","departamento":"Recursos Humanos","creado_en":"2026-12-04 12:00:00"}]
+   ```
+
+2. **Ver uno que existe y otro que no:**
+   * **Existe (`GET /api/usuarios/1`) → `200`**
+     ```json
+     {"id":1,"nombre":"Laura Martín Gómez","email":"laura.martin@centro.es","departamento":"Informática","creado_en":"2026-12-01 08:30:00"}
+     ```
+   * **No existe (`GET /api/usuarios/999`) → `404`**
+     ```json
+     {"error":"Usuario no encontrado","details":[]}
+     ```
+
+3. **Crear uno bien, uno con email repetido y otro con campos vacíos (`POST /api/usuarios`):**
+   * **Válido → `201`**
+     ```json
+     {"id":6,"nombre":"Miguel Torres Vega","email":"miguel.torres@centro.es","departamento":"Soporte","creado_en":"2026-12-18 12:30:53"}
+     ```
+   * **Email repetido (`laura.martin@centro.es`) → `409`**
+     ```json
+     {"error":"Ya existe un usuario con ese email","details":[{"campo":"email","mensaje":"El email ya está registrado"}]}
+     ```
+   * **Campos vacíos (`""`) → `400`**
+     ```json
+     {"error":"Datos de entrada inválidos","details":[{"campo":"nombre","mensaje":"El campo nombre es obligatorio"},{"campo":"email","mensaje":"El campo email es obligatorio"},{"campo":"departamento","mensaje":"El campo departamento es obligatorio"}]}
+     ```
+
+4. **Editar uno (`PUT /api/usuarios/6`) → `200`**
+   ```json
+   {"id":6,"nombre":"Miguel Torres Vega","email":"m.torres@centro.es","departamento":"Sistemas","creado_en":"2026-12-18 12:30:53"}
+   ```
+
+5. **Borrar uno con incidencias y otro sin incidencias:**
+   * **Con incidencias (`DELETE /api/usuarios/1`) → `409`**
+     ```json
+     {"error":"No se puede eliminar el usuario porque tiene 3 incidencias asociadas","details":[]}
+     ```
+   * **Sin incidencias (`DELETE /api/usuarios/5`) → `204`** *(sin cuerpo)*
+
+---
+
+### Restauración final
+Siguiendo crear-endpoint-rest/SKILL.md paso a paso, he implementado las piezas comunes de la API, el recurso completo /api/usuarios, app.js y server.js (sin tocar equipos, incidencias ni la parte visual).
+
+Archivos creados
+Comunes: common.validator.js, validate.js y errorHandler.js.
+Usuarios: usuario.repo.js, usuario.validator.js, usuario.controller.js y usuario.routes.js.
+Aplicación y servidor: app.js y server.js (que inicializa la BD con initDatabase() creando las tablas si no existen).
+
+Resultados de las pruebas con curl
+1. Listar los usuarios (GET /api/usuarios) → 200
+
+[{"id":2,"nombre":"Carlos Ruiz Navarro","email":"carlos.ruiz@centro.es","departamento":"Administración","creado_en":"2026-12-01 09:00:00"},{"id":3,"nombre":"Elena Díaz Morales","email":"elena.diaz@centro.es","departamento":"Dirección","creado_en":"2026-12-02 10:15:00"},{"id":4,"nombre":"Javier López Serrano","email":"javier.lopez@centro.es","departamento":"Comercial","creado_en":"2026-12-03 11:45:00"},{"id":1,"nombre":"Laura Martín Gómez","email":"laura.martin@centro.es","departamento":"Informática","creado_en":"2026-12-01 08:30:00"},{"id":5,"nombre":"Sofía Herrera Blanco","email":"sofia.herrera@centro.es","departamento":"Recursos Humanos","creado_en":"2026-12-04 12:00:00"}]
+
+2. Ver uno que existe y otro que no:
+
+Existe (GET /api/usuarios/1) → 200
+{"id":1,"nombre":"Laura Martín Gómez","email":"laura.martin@centro.es","departamento":"Informática","creado_en":"2026-12-01 08:30:00"}
+No existe (GET /api/usuarios/999) → 404
+{"error":"Usuario no encontrado","details":[]}
+
+3. Crear uno bien, uno con email repetido y otro con campos vacíos (POST /api/usuarios):
+
+Válido → 201
+{"id":6,"nombre":"Miguel Torres Vega","email":"miguel.torres@centro.es","departamento":"Soporte","creado_en":"2026-12-18 12:30:53"}
+Email repetido (laura.martin@centro.es) → 409
+{"error":"Ya existe un usuario con ese email","details":[{"campo":"email","mensaje":"El email ya está registrado"}]}
+Campos vacíos ("") → 400
+{"error":"Datos de entrada inválidos","details":[{"campo":"nombre","mensaje":"El campo nombre es obligatorio"},{"campo":"email","mensaje":"El campo email es obligatorio"},{"campo":"departamento","mensaje":"El campo departamento es obligatorio"}]}
+
+4. Editar uno (PUT /api/usuarios/6) → 200
+
+{"id":6,"nombre":"Miguel Torres Vega","email":"m.torres@centro.es","departamento":"Sistemas","creado_en":"2026-12-18 12:30:53"}
+
+5. Borrar uno con incidencias y otro sin incidencias:
+
+Con incidencias (DELETE /api/usuarios/1) → 409
+{"error":"No se puede eliminar el usuario porque tiene 3 incidencias asociadas","details":[]}
+Sin incidencias (DELETE /api/usuarios/5) → 204 (sin cuerpo)
