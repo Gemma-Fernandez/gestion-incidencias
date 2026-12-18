@@ -577,7 +577,7 @@ En cuanto me confirmes que estás de acuerdo, creo estos 5 archivos y ejecuto `n
 
 ![Captura](07-bd-creada.png)
 
-## LA API
+## LA API con usuarios
 
 ## MI INSTRUCCION
 Ahora toca la API. Usa la skill crear-endpoint-rest y sigue sus pasos al pie de la letra.
@@ -653,3 +653,87 @@ Siguiendo [crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/g
 
 ![Captura](09-pruebas-usuarios.png)
 
+## LA API con equipos e incidencias
+
+## MI INSTRUCCION
+Los usuarios han quedado muy bien, así que vamos con los equipos y las incidencias. Usa otra vez la skill crear-endpoint-rest y hazlo igual que con los usuarios.
+Equipos:
+-Como los usuarios, pero el campo que no se puede repetir es el código, y el tipo tiene que ser uno de los que permite la tabla.
+-Antes de borrar un equipo, comprueba si tiene incidencias y, si las tiene, devuelve el 409 diciendo cuántas.
+Incidencias, que tienen más cosas:
+-En el listado y al ver una incidencia, quiero que salga también el nombre del usuario y el código y el nombre del equipo.
+-El listado se tiene que poder filtrar por estado, prioridad, usuario y equipo, combinando los que quiera. Si me mandan un filtro con un valor que no vale que devuelva 400.
+-Las más nuevas primero.
+-Al crear o editar, si el usuario o el equipo no existen, que devuelva 400 diciendo cuál de los dos no existe y en qué campo.
+-El estado y la prioridad son opcionales al crear (por defecto abierta y media), al editar se mandan todos los campos.
+-Al editar, que se actualice sola la fecha de actualizado_en y que no se toque la de creación.
+Cuando acabes, prueba con curl lo importante:
+1. Equipos: crear con código repetido, borrar uno con incidencias y otro sin ninguna.
+2. Incidencias: el listado sin filtros, con un filtro y con dos a la vez, y con un filtro que no vale.
+3. Crear una incidencia bien, otra con un usuario que no existe y otra con una prioridad inventada.
+4. Editar una y comprobar que cambia la fecha de actualización pero no la de creación.
+Enséñame los resultados y luego deja los datos como estaban con npm run seed. De la parte visual, nada todavía
+
+## RESPUESTA de Antigravity
+Siguiendo [crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md), he implementado los endpoints REST completos de **Equipos** e **Incidencias** y los he registrado en [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) (sin tocar todavía la parte visual).
+
+### Archivos creados y modificados
+* **Equipos:** [equipo.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/equipo.repo.js), [equipo.validator.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/validators/equipo.validator.js), [equipo.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/equipo.controller.js) y [equipo.routes.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/routes/equipo.routes.js).
+* **Incidencias:** [incidencia.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/incidencia.repo.js), [incidencia.validator.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/validators/incidencia.validator.js), [incidencia.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/incidencia.controller.js) y [incidencia.routes.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/routes/incidencia.routes.js).
+* **Registro:** [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) (`/api/equipos` y `/api/incidencias`).
+
+---
+
+### Resultados de las pruebas con `curl`
+
+#### 1. Equipos
+* **Crear con código repetido (`POST /api/equipos` con `PC-INF-01`) → `409`**
+  ```json
+  {"error":"Ya existe un equipo con ese código","details":[{"campo":"codigo","mensaje":"El código ya está registrado"}]}
+  ```
+* **Borrar equipo con incidencias (`DELETE /api/equipos/1`) → `409`**
+  ```json
+  {"error":"No se puede eliminar el equipo porque tiene 2 incidencias asociadas","details":[]}
+  ```
+* **Borrar equipo sin incidencias (`DELETE /api/equipos/6`) → `204`** *(sin cuerpo)*
+
+#### 2. Listado y filtros de incidencias
+* **Sin filtros (`GET /api/incidencias`) → `200`**
+  Devuelve las 10 incidencias ordenadas de más reciente a más antigua (`id: 10` con `creado_en: "2026-12-16 14:25:00"` hasta `id: 1` con `creado_en: "2026-12-10 09:30:00"`), incluyendo `usuario_nombre`, `equipo_codigo` y `equipo_nombre` en cada objeto (por ejemplo, el primero: `{"id":10,"titulo":"Puerto 12 del switch sin enlace",...,"usuario_nombre":"Carlos Ruiz Navarro","equipo_id":4,"equipo_codigo":"RED-PL1-01","equipo_nombre":"Switch Cisco Catalyst 2960",...}`).
+* **Con un filtro (`GET /api/incidencias?estado=en_proceso`) → `200`**
+  Devuelve las 3 incidencias en estado `en_proceso` (`id: 8`, `id: 3`, `id: 2`), ordenadas por `creado_en DESC, id DESC`.
+* **Con dos filtros combinados (`GET /api/incidencias?estado=abierta&prioridad=critica`) → `200`**
+  ```json
+  [{"id":1,"titulo":"El equipo no arranca tras corte de luz","descripcion":"Al pulsar el botón de encendido solo parpadea el LED frontal y no muestra señal en pantalla.","estado":"abierta","prioridad":"critica","usuario_id":1,"usuario_nombre":"Laura Martín Gómez","equipo_id":1,"equipo_codigo":"PC-INF-01","equipo_nombre":"Ordenador Dell OptiPlex 7010","creado_en":"2026-12-10 09:30:00","actualizado_en":"2026-12-10 09:30:00"}]
+  ```
+* **Con filtro inválido (`GET /api/incidencias?estado=inventado`) → `400`**
+  ```json
+  {"error":"Datos de entrada inválidos","details":[{"campo":"estado","mensaje":"El campo estado debe ser uno de: abierta, en_proceso, resuelta, cerrada"}]}
+  ```
+
+#### 3. Creación de incidencias (`POST /api/incidencias`)
+* **Válida (sin `estado` ni `prioridad`, aplica valores por defecto) → `201`**
+  ```json
+  {"id":11,"titulo":"Teclado con teclas atascadas","descripcion":"Varias teclas de la fila superior no responden bien.","estado":"abierta","prioridad":"media","usuario_id":1,"usuario_nombre":"Laura Martín Gómez","equipo_id":1,"equipo_codigo":"PC-INF-01","equipo_nombre":"Ordenador Dell OptiPlex 7010","creado_en":"2026-12-18 13:25:59","actualizado_en":"2026-12-18 13:25:59"}
+  ```
+* **Usuario inexistente (`usuario_id: 999`) → `400`**
+  ```json
+  {"error":"No existe ningún usuario con id 999","details":[{"campo":"usuario_id","mensaje":"No existe ningún usuario con id 999"}]}
+  ```
+* **Prioridad inventada (`prioridad: "urgente"`) → `400`**
+  ```json
+  {"error":"Datos de entrada inválidos","details":[{"campo":"prioridad","mensaje":"El campo prioridad debe ser uno de: baja, media, alta, critica"}]}
+  ```
+
+#### 4. Edición de incidencia (`PUT /api/incidencias/1`) → `200`
+```json
+{"id":1,"titulo":"El equipo no arranca tras corte de luz","descripcion":"Fuente de alimentación revisada, pendiente de sustitución.","estado":"en_proceso","prioridad":"critica","usuario_id":1,"usuario_nombre":"Laura Martín Gómez","equipo_id":1,"equipo_codigo":"PC-INF-01","equipo_nombre":"Ordenador Dell OptiPlex 7010","creado_en":"2026-12-10 09:30:00","actualizado_en":"2026-12-18 13:26:03"}
+```
+Se comprueba que `creado_en` permanece intacto (`"2026-12-10 09:30:00"`) y `actualizado_en` se actualiza automáticamente (`"2026-12-18 13:26:03"`).
+
+### Restauración final
+Tras detener el servidor, he ejecutado `npm run seed` y los datos en `data/incidencias.db` han quedado restaurados: **`usuarios: 5, equipos: 6, incidencias: 10`**.
+
+![Captura](10-api-equipos-incidencias.png)
+
+![Captura](11-pruebas-equipos-incidencias.png)
