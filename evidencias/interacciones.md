@@ -520,3 +520,59 @@ He modificado únicamente los dos archivos `SKILL.md` solicitados, sin crear otr
 * **Lista de comprobación ([líneas 231–234](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md#L231-L234)):** Se añaden los puntos de recarga tras mutaciones, `resetForm()` y desactivación del botón durante el guardado.
 
 ![Captura](05b-correcciones-skill.png)
+
+## BASE DE DATOS
+
+## MI INSTRUCCION
+Vale, vamos con la fase 3 del plan, la de preparar el proyecto y la base de datos. Antes de crear nada, cuéntame qué archivos vas a hacer y qué va en cada uno, y espera a que te diga que sí.
+
+Lo que necesito:
+-El package.json, usando import/export (o sea, "type": "module") y que ponga que es para Node 24. Quiero poder arrancar con npm start, lanzar las pruebas con npm test y cargar los datos de ejemplo con npm run seed. Las librerías serían express y better-sqlite3, y supertest solo para las pruebas.
+-Un archivo src/config/db.js que se encargue de abrir la base de datos. Le paso la ruta del archivo, o ':memory:' cuando sean las pruebas. Si la carpeta data/ no existe, que la cree, y que active siempre las claves foráneas (PRAGMA foreign_keys = ON), que si no SQLite no las respeta.
+-src/db/schema.sql con las tres tablas tal y como están en el PLAN, con todas sus reglas: los valores permitidos, los campos que no se pueden repetir y lo de que no se pueda borrar un usuario o equipo con incidencias. Que no falle si las tablas ya existen. Añade también un índice en usuario_id y otro en equipo_id para que los filtros vayan rápido.
+-src/db/seed.sql con datos de ejemplo que parezcan reales: 5 usuarios de departamentos distintos, 6 equipos de todos los tipos y 10 incidencias con estados y prioridades variados. Deja al menos un usuario y un equipo sin incidencias, para poder probar que esos sí se pueden borrar.
+-src/db/seed.js, que es lo que ejecuta npm run seed. Que borre las tablas, las vuelva a crear y meta los datos, así lo puedo lanzar las veces que quiera sin que se duplique nada.
+
+De momento nada de la API ni de la parte visual. Cuando termines, haz npm install y npm run seed y dime cuántos registros han quedado en cada tabla.
+
+## RESPUESTA de Antigravity
+Antes de crear ningún archivo ni ejecutar comandos, te detallo los 5 archivos que voy a crear para la **Fase 3** y el contenido de cada uno:
+
+1. **`package.json`**
+   * Configurado con `"type": "module"` (ES Modules, `import`/`export`) y `"engines": { "node": ">=24" }`.
+   * Scripts:
+     * `"start"`: `"node src/server.js"`
+     * `"test"`: `"node --test"`
+     * `"seed"`: `"node src/db/seed.js"`
+   * Dependencias: `express` y `better-sqlite3` en `"dependencies"`; `supertest` en `"devDependencies"`.
+
+2. **`src/config/db.js`**
+   * Factoría de conexión con `better-sqlite3` que recibe la ruta del archivo SQLite (por defecto `data/incidencias.db`) o `':memory:'` para pruebas.
+   * Si la ruta no es `':memory:'`, crea automáticamente el directorio padre (`data/`) con `fs.mkdirSync(..., { recursive: true })` si no existe.
+   * Activa `PRAGMA foreign_keys = ON` siempre al abrir la conexión.
+   * Incluirá también una función auxiliar para aplicar `src/db/schema.sql` sobre la conexión abierta (reutilizable luego en `server.js`, `seed.js` y tests).
+
+3. **`src/db/schema.sql`**
+   * Crea con `CREATE TABLE IF NOT EXISTS` las tres tablas definidas en [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md):
+     * `usuarios` (`id`, `nombre`, `email` `UNIQUE`, `departamento`, `creado_en`).
+     * `equipos` (`id`, `codigo` `UNIQUE`, `nombre`, `tipo` con `CHECK` para `sobremesa`, `portatil`, `impresora`, `red`, `otro`, `ubicacion`, `creado_en`).
+     * `incidencias` (`id`, `titulo`, `descripcion`, `estado` con defecto `'abierta'` y `CHECK`, `prioridad` con defecto `'media'` y `CHECK`, `usuario_id` y `equipo_id` con `FOREIGN KEY ... ON DELETE RESTRICT`, `creado_en`, `actualizado_en`).
+   * Crea con `CREATE INDEX IF NOT EXISTS` los índices `idx_incidencias_usuario_id` e `idx_incidencias_equipo_id`.
+
+4. **`src/db/seed.sql`**
+   * **5 usuarios** de departamentos distintos (por ejemplo: Informática, Administración, Recursos Humanos, Comercial y Dirección).
+   * **6 equipos** cubriendo todos los tipos permitidos (`sobremesa`, `portatil`, `impresora`, `red`, `otro` y un segundo equipo de uno de ellos).
+   * **10 incidencias** con estados (`abierta`, `en_proceso`, `resuelta`, `cerrada`) y prioridades (`baja`, `media`, `alta`, `critica`) variados, y fechas escalonadas para probar filtros combinados y ordenación.
+   * Al menos **1 usuario** y **1 equipo** sin incidencias asociadas para poder probar su eliminación.
+
+5. **`src/db/seed.js`**
+   * Script ejecutado por `npm run seed`.
+   * Abre `data/incidencias.db` mediante `src/config/db.js`.
+   * Dentro de una transacción, elimina las tablas en orden seguro (`DROP TABLE IF EXISTS incidencias`, `equipos`, `usuarios`), ejecuta `schema.sql` para recrearlas y ejecuta `seed.sql` para insertar los datos sin duplicados aunque se lance varias veces.
+   * Imprime en consola el recuento de registros cargados en cada tabla y cierra la base de datos.
+
+En cuanto me confirmes que estás de acuerdo, creo estos 5 archivos y ejecuto `npm install` y `npm run seed`.
+
+![Captura](06-propuesta-bd.png)
+
+![Captura](07-bd-creada.png)

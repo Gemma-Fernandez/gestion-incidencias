@@ -1,0 +1,21 @@
+{
+  "name": "gestion-incidencias",
+  "version": "1.0.0",
+  "description": "Aplicación web de gestión de incidencias informáticas con Node.js, Express, SQLite y JavaScript nativo",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "seed": "node src/db/seed.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.0"
+  }
+}
