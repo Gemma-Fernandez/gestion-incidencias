@@ -340,10 +340,6 @@ Email y codigo que sean unicos como has dicho. Todas las tablas tendran id como 
 Con esto el diseño queda cerrado. Todavía NO implementes nada: el siguiente paso será crear solo el archivo PLAN.md, y después las Skills. Espera mi próxima instrucción y dime si tienes alguna duda mas.
 
 ## RESPUESTA de Antigravity
-Error: API error (attempt 1): transport error (Unavailable, HTTP 503): No capacity available for model gemini-4-hydrogen-high on the server: UNAVAILABLE (code 503): No capacity available for model gemini-4-hydrogen-high on the server (Error ID: c23ef044-cba9-423e-b222-e1ebf892d49d-11-2010)
-
-Error: API error (attempt 2): transport error (Unavailable, HTTP 503): No capacity available for model gemini-4-hydrogen-high on the server: UNAVAILABLE (code 503): No capacity available for model gemini-4-hydrogen-high on the server (Error ID: c23ef044-cba9-423e-b222-e1ebf892d49d-12-2010)
-
 Perfecto, el diseño funcional y de datos queda totalmente cerrado con esos ajustes:
 
 * **Entorno:** Node.js `v24.11.1`.
@@ -417,10 +413,6 @@ He revisado PLAN.md y quiero corregir estos puntos. Modifica SOLO ese archivo:
 Al terminar, resume qué líneas has cambiado. No crees otros archivos ni escribas código.
 
 ## RESPUESTA de Antigravity
-Analyzed PLAN.md:L1-278
-Edited PLAN.md
-Analyzed PLAN.md:L1-280
-
 He actualizado únicamente [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md) sin crear otros archivos ni escribir código. Este es el resumen de las líneas modificadas:
 
 * [Línea 44](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L44): Se especifica que el backend usará **ES Modules (`"type": "module"`)** y no CommonJS.
@@ -433,3 +425,98 @@ He actualizado únicamente [PLAN.md](file:///Users/gemmafernandez/Projects/gesti
 * [Línea 276](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L276): Se actualiza la Fase 3 con `"type": "module"`, el script `seed`, la creación automática de `data/` y el `seed.sql` obligatorio.
 
 ![Captura](03b-correcciones-plan.png)
+
+## SKILL 1- Endpoints REST
+
+## MI INSTRUCCION
+Crea SOLO el archivo .agents/skills/crear-endpoint-rest/SKILL.md, en español y coherente con PLAN.md.
+
+Cabecera YAML: name "crear-endpoint-rest" y una description que explique qué hace y cuándo usarla (al crear o modificar endpoints, validadores, controladores o repositorios de la API).
+
+El cuerpo debe servir para cualquier entidad, no solo para las actuales, e incluir:
+1.Objetivo y cuándo usarla.
+2.Pasos en orden: repositorio, validador, controlador, rutas y registro en app.js.
+3.Estructura de rutas: /api/ más recurso en plural, e :id para un registro.
+4.Métodos HTTP: GET, POST, PUT con el registro completo y DELETE.
+5.Validación con funciones propias de id, query params y body, devolviendo todos los errores juntos.
+6.Formato de respuesta: en éxito, el objeto o array directamente; en error, { "error": "mensaje", "details": [{ "campo": "...", "mensaje": "..." }] }.
+7.Códigos de estado: 200, 201, 204, 400, 404, 409 y 500, con el caso de uso de cada uno.
+8.Errores centralizados en errorHandler, sin mostrar detalles internos en los 500.
+9.Prohibiciones: no concatenar valores en el SQL, no escribir SQL fuera de los repositorios, no usar librerías de validación.
+10.Un ejemplo corto con una entidad genérica y una lista de comprobación final.
+No escribas código de la aplicación ni crees otros archivos.
+
+## RESPUESTA de Antigravity
+
+He creado únicamente el archivo [.agents/skills/crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md) en español y alineado con [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md), sin crear otros archivos ni escribir código de la aplicación.
+
+Incluye:
+* Cabecera YAML con `name: crear-endpoint-rest` y `description` indicando qué hace y cuándo aplicarla.
+* Los 10 puntos solicitados: objetivo, orden de capas (repositorio → validador → controlador → rutas → `app.js`), estructura `/api/<recurso-plural>` e `:id`, métodos `GET`/`POST`/`PUT` completo/`DELETE`, validación propia acumulando todos los errores, formato de respuesta de éxito y error (`{ "error", "details" }`), tabla de códigos (`200`, `201`, `204`, `400`, `404`, `409`, `500`), manejo centralizado en `errorHandler` sin filtrar detalles internos en `500`, prohibiciones, ejemplo ilustrativo con la entidad genérica `productos` y lista de comprobación final.
+
+![Captura](04-skill-api.png)
+
+## SKILL 2: Interfaces CRUD
+
+## MI INSTRUCCION
+Crea SOLO el archivo .agents/skills/crear-interfaz-crud/SKILL.md, en español y coherente con PLAN.md y con el formato de errores de la skill crear-endpoint-rest.
+Cabecera YAML: name "crear-interfaz-crud" y una description que explique qué hace y cuándo usarla.
+El cuerpo debe servir para cualquier entidad e incluir:
+1.Objetivo y cuándo usarla.
+2.Pasos en orden para añadir una pantalla nueva.
+3.Tabla de registros con acciones de editar y eliminar, y estados de carga y de lista vacía.
+4.Un único formulario para crear y editar, con etiquetas asociadas a cada campo.
+5.Validación en el formulario antes de enviar, mostrando también junto a cada campo los errores de "details" de la API.
+6.Confirmación antes de eliminar, indicando qué registro se va a borrar.
+7.Mensajes de éxito y error visibles, incluido el texto de los errores 409.
+8.Reutilización: fetch solo en api.js y elementos comunes en components.js.
+9. echas: base de datos guarda en UTC y la interfaz las muestra en hora local.
+10.Prohibiciones: no usar frameworks, ni insertar datos del usuario con innerHTML (usar textContent), ni usar alert().
+11.Un ejemplo corto con una entidad genérica y una lista de comprobación final.
+
+No escribas código de la aplicación ni crees otros archivos.
+
+## RESPUESTA de Antigravity
+
+He creado únicamente el archivo [.agents/skills/crear-interfaz-crud/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md) en español y coherente con [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md) y con [.agents/skills/crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md), sin crear otros archivos ni escribir código de la aplicación.
+
+Incluye:
+* Cabecera YAML con `name: crear-interfaz-crud` y `description` explicando qué hace y cuándo usarla.
+* Los 11 puntos solicitados: objetivo, pasos en orden para añadir una pantalla (`index.html` → `api.js` → `components.js` → módulo de entidad → `main.js` → `styles.css`), tabla con editar/eliminar y estados de carga/lista vacía, formulario único crear/editar con `<label for="...">` y `PUT` completo, validación previa y pintado de `details` junto a cada campo, confirmación propia indicando el registro a borrar, mensajes de éxito y error visibles (incluidos los `409`), reutilización (`fetch` solo en `api.js`, comunes en `components.js`), conversión de fechas UTC de SQLite a hora local, prohibiciones (sin frameworks, sin `innerHTML` para datos del usuario y sin `alert()`), ejemplo genérico con `productos` y lista de comprobación final.
+
+![Captura](05-skill-interfaz.png)
+
+## CORRECIONES SKILLS
+
+He estado revisando las dos skills y hay algunas cosas que quiero cambiar. Toca solo los dos SKILL.md, nada más.
+En crear-endpoint-rest (sección 8):
+- Explica mejor cómo se traducen los errores de SQLite: SQLITE_CONSTRAINT_UNIQUE tiene que dar 409, SQLITE_CONSTRAINT_TRIGGER también 409 (es el que salta con better-sqlite3 cuando intentas borrar algo que tiene registros hijos con ON DELETE RESTRICT) y SQLITE_CONSTRAINT_FOREIGNKEY tiene que dar 400 (cuando insertas o actualizas con una referencia que no existe).
+- Deja claro que lo primero es comprobarlo nosotros a mano para que el mensaje sea claro, y que esta traducción es solo una segunda protección por si algo se escapa. Ponlo también en la lista de comprobación.
+En crear-interfaz-crud:
+- Después de crear, editar o borrar, la tabla se tiene que volver a cargar desde la API, que si no se queda desactualizada.
+- Cuando guardo o cancelo, quiero una función resetForm() que vacíe el formulario, quite los errores, ponga editingId a null y deje el título y el botón como estaban. Y si borro justo el registro que estaba editando, que también se llame.
+- Mientras se está guardando, el botón de enviar tiene que estar desactivado para que no se creen cosas duplicadas.
+- El ejemplo tiene que cumplir todo esto y además validar los campos antes de llamar a la API, que ahora mismo no lo hace.
+- Añade todo esto a la lista de comprobación.
+
+Cuando acabes, hazme un resumen de lo que has cambiado. No crees más archivos ni escribas código de la aplicación.
+
+## RESPUESTA Antigravity
+He modificado únicamente los dos archivos `SKILL.md` solicitados, sin crear otros archivos ni escribir código de la aplicación.
+
+### Resumen de cambios
+
+#### 1. [.agents/skills/crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md)
+* **Sección 8 ([líneas 102–105](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md#L102-L105)):** Se indica como regla general comprobar primero explícitamente en controladores y repositorios (existencia de `:id`, claves foráneas, duplicados e hijos asociados) para dar mensajes claros, y se detalla la traducción en `errorHandler` como segunda protección:
+  * `SQLITE_CONSTRAINT_UNIQUE` → `409 Conflict`
+  * `SQLITE_CONSTRAINT_TRIGGER` → `409 Conflict` (`better-sqlite3` al intentar borrar un registro con hijos y `ON DELETE RESTRICT`)
+  * `SQLITE_CONSTRAINT_FOREIGNKEY` → `400 Bad Request`
+* **Lista de comprobación ([línea 165](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md#L165)):** Se añade el punto de comprobación explícita + segunda protección SQLite en `errorHandler`.
+
+#### 2. [.agents/skills/crear-interfaz-crud/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md)
+* **Sección 3 ([línea 42](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md#L42)):** Se añade la norma de recargar siempre la tabla desde la API (`GET /api/<recursos>`) tras crear, editar o eliminar.
+* **Sección 4 ([líneas 51–53](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md#L51-L53)):** Se añade la función `resetForm()` (vacía el formulario, limpia errores, pone `editingId = null`, restaura título/botón y se invoca al guardar, cancelar o eliminar el registro en edición) y la desactivación del botón de envío durante el guardado con reactivación en `finally`.
+* **Sección 11 — Ejemplo genérico ([líneas 137–224](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md#L137-L224)):** Se actualiza el ejemplo de `productos` con `validateProducto()`, `resetForm()`, `loadProductos()` tras crear/editar/eliminar, llamada a `resetForm()` si se borra el registro que se está editando y bloqueo/desbloqueo del botón de envío.
+* **Lista de comprobación ([líneas 231–234](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md#L231-L234)):** Se añaden los puntos de recarga tras mutaciones, `resetForm()` y desactivación del botón durante el guardado.
+
+![Captura](05b-correcciones-skill.png)
