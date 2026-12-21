@@ -737,3 +737,93 @@ Tras detener el servidor, he ejecutado `npm run seed` y los datos en `data/incid
 ![Captura](10-api-equipos-incidencias.png)
 
 ![Captura](11-pruebas-equipos-incidencias.png)
+
+## PRUEBAS automaticas
+
+## MI INSTRUCCION
+Ahora quiero las pruebas automáticas de la API, con node --test y supertest, como pusimos en el plan.
+- Que cada prueba use una base de datos en memoria nueva con los datos de ejemplo cargados, para que no toque la mía de verdad y unas pruebas no afecten a otras. Pon eso en tests/helpers/testContext.js.
+- Un archivo por entidad: tests/usuarios.test.js, tests/equipos.test.js y tests/incidencias.test.js.
+- En cada uno, que se pruebe todo el CRUD (listar, ver uno, crear, editar y borrar) y también lo que tiene que fallar.
+- En incidencias, prueba también los filtros (combinados y con valores que no valen), el orden de las más nuevas primero y que al editar cambie actualizado_en pero no creado_en.
+- Que cada prueba compruebe el código de respuesta y también lo que devuelve, no solo que no pete.
+- Ponles nombres en español que se entienda qué comprueban.
+Después ejecuta npm test. Si falla algo, antes de tocar nada explícame por qué falla y si el error está en la prueba o en la aplicación, y luego arréglalo. Si el fallo es de la aplicación, corrige la aplicación y no cambies la prueba para que pase.
+Cuando todo pase, guarda la salida completa de npm test en evidencias/resultados-pruebas.txt y hazme un resumen de cuántas pruebas hay, qué cubren y qué errores has encontrado y corregido.
+
+## RESPUESTA de Antigravity
+
+He creado la suite completa de pruebas automatizadas de la API con `node --test` y `supertest`, ejecutado `npm test` y guardado la salida completa en [resultados-pruebas.txt](file:///Users/gemmafernandez/Projects/gestion-incidencias/evidencias/resultados-pruebas.txt).
+
+### Archivos creados
+* [testContext.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/helpers/testContext.js): crea para cada prueba una BD SQLite nueva en memoria (`':memory:'`) con `schema.sql` y `seed.sql` cargados, evitando tocar `data/incidencias.db` y aislando cada test mediante `beforeEach` / `afterEach`.
+* [usuarios.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/usuarios.test.js) (**13 pruebas**): listado ordenado por `nombre`, consulta por `id` (`200`, `404`, `400`), creación válida y normalización (`201`), email duplicado (`409`), acumulación de errores de validación (`400`), edición `PUT` (`200`, `404`, `409`), borrado sin incidencias (`204` + `404` posterior), bloqueo de borrado con incidencias indicando el número exacto (`409`) y borrado de inexistente (`404`).
+* [equipos.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/equipos.test.js) (**11 pruebas**): listado ordenado por `codigo`, consulta por `id` (`200`, `404`, `400`), creación válida (`201`), código duplicado (`409`), campos vacíos o `tipo` no permitido (`400`), edición `PUT` (`200`, `409`, `404`), borrado sin incidencias (`204` + `404` posterior), bloqueo de borrado con incidencias indicando cuántas tiene (`409`) y borrado de inexistente (`404`).
+* [incidencias.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/incidencias.test.js) (**13 pruebas**): listado ordenado por `creado_en DESC, id DESC` con `usuario_nombre`, `equipo_codigo` y `equipo_nombre`, filtros individuales y combinados (`estado`, `prioridad`, `usuario_id`, `equipo_id`), filtros con valores inválidos (`400`), consulta por `id` (`200`, `404`, `400`), creación con valores por defecto (`abierta` / `media`), referencias `usuario_id`/`equipo_id` inexistentes (`400` indicando qué campo falla), errores acumulados de validación (`400`), edición completa `PUT` verificando transición libre de estado y cambio en `actualizado_en` sin modificar `creado_en`, validaciones/`404` en `PUT` y borrado (`204`, `404`).
+
+### Resultado de `npm test` y errores encontrados
+* **Resultado:** **37 pruebas en 3 suites — 37 pasadas, 0 fallidas** (`195.11 ms`).
+* **Errores encontrados:** Ningún fallo en la aplicación ni en las pruebas (todas las aserciones pasaron a la primera sin modificar ni relajar ningún test; únicamente hubo que autorizar la ejecución de `npm test` fuera del sandbox de red para permitir la conexión loopback `127.0.0.1` de `supertest`).
+* Salida íntegra guardada en [resultados-pruebas.txt](file:///Users/gemmafernandez/Projects/gestion-incidencias/evidencias/resultados-pruebas.txt).
+
+Cuando quieras, pasamos a la **Fase 6** (Frontend SPA en `public/`).
+
+![Captura](12-pruebas-generadas.png)
+
+![Captura](12-pruebas-generadas.png)
+
+## MI INSTRUCCION
+Genial, las 37 pruebas pasan, pero quiero asegurarme de que de verdad detectan fallos y no pasan siempre.
+Haz esto:
+1. Mete a propósito, de uno en uno, unos cuantos errores en la aplicación. Por ejemplo: dejar borrar un usuario con incidencias, ordenar las incidencias al revés, etc.
+2. Después de cada error, ejecuta npm test, dime si alguna prueba lo ha pillado y vuelve a dejar el código como estaba.
+3. Si algún error no lo pilla ninguna prueba, explícame qué caso falta y añade las pruebas que hagan falta.
+4. Cuando acabes, comprueba que el código de la aplicación ha quedado igual que al principio, ejecuta npm test otra vez y guarda la salida nueva en evidencias/resultados-pruebas.txt.
+Hazme un resumen de todo con una tabla.
+
+## RESPUESTA de Antigravity
+
+He probado las suites introduciendo **5 errores intencionados de uno en uno** en la aplicación y ejecutando `npm test` tras cada cambio (restaurando siempre el código original antes del siguiente). El ejercicio ha servido tanto para confirmar que la mayoría de fallos saltan al instante como para descubrir **2 huecos reales de cobertura** que ya han quedado cubiertos.
+
+### Resumen de las pruebas de mutación
+
+| # | Error introducido en `src/` | Resultado de `npm test` | Prueba(s) que lo detectaron / análisis | Acción tomada |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Eliminar la comprobación explícita de incidencias al borrar usuario en [usuario.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/usuario.controller.js) | **Falló** (36 pasan, **1 falla**) | `tests/usuarios.test.js`: *devuelve 409 indicando cuántas incidencias tiene...* (saltó `SQLITE_CONSTRAINT_TRIGGER` como segunda protección, pero no incluía el conteo exacto `"3 incidencias asociadas"`). | Código restaurado |
+| 2 | Invertir la ordenación de incidencias a `ASC` en [incidencia.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/incidencia.repo.js) | **Falló** (35 pasan, **2 fallan**) | `tests/incidencias.test.js`: *lista las incidencias ordenadas de más nuevas a más antiguas...* y *filtra incidencias por un único parámetro manteniendo el orden descendente*. | Código restaurado |
+| 3 | Quitar `actualizado_en = datetime('now')` en `update()` de [incidencia.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/incidencia.repo.js) | **Falló** (36 pasan, **1 falla**) | `tests/incidencias.test.js`: *edita una incidencia completa con PUT cambiando actualizado_en pero no creado_en*. | Código restaurado |
+| 4 | Ignorar el filtro `equipo_id` en `findAll()` de [incidencia.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/incidencia.repo.js) | **Pasó** (37/37) — **No detectado** | Faltaba probar `equipo_id` de forma aislada (en el filtro combinado de 4 campos `estado=resuelta&prioridad=alta&usuario_id=4&equipo_id=5`, los tres primeros filtros ya dejaban únicamente la incidencia `9`). | Código restaurado + añadida prueba de filtros individuales (`prioridad`, `usuario_id`, `equipo_id`) y `usuario_id + equipo_id` en [incidencias.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/incidencias.test.js) |
+| 5 | Ignorar `estado` y `prioridad` enviados en `create()` de [incidencia.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/incidencia.controller.js) forzando `'abierta'`/`'media'` | **Pasó** (37/37) — **No detectado** | Solo se probaba `POST /api/incidencias` omitiendo ambos campos (valores por defecto), sin ningún test que enviara valores explícitos distintos. | Código restaurado + añadida prueba de `POST` con `estado` y `prioridad` explícitos en [incidencias.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/incidencias.test.js) |
+
+### Verificación final
+* Código de `src/` comprobado íntegramente igual que antes de las mutaciones ([usuario.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/usuario.controller.js), [incidencia.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/incidencia.repo.js), [incidencia.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/incidencia.controller.js)).
+* Ejecución final de `npm test`: **39 pruebas en 3 suites — 39 pasadas, 0 fallidas** (`187.52 ms`).
+* Salida completa guardada en [resultados-pruebas.txt](file:///Users/gemmafernandez/Projects/gestion-incidencias/evidencias/resultados-pruebas.txt).
+
+![Captura](13-npm-test.png)
+
+![Captura](13b-analisis-fallos.png)
+
+## MI INSTRUCCION
+
+Muy bien la tabla. Pero me gustaria que añadieses dos errores: un JSON mal escrito que dé error 500 y que una ruta /api que no existe no devuelva 404. No veo ninguna prueba para esos dos casos.
+Haz lo mismo con ellos: mete el error, ejecuta npm test, dime si alguna prueba lo pilla, deja el código como estaba y, si no lo pilla ninguna, añade la prueba. Creo que irían mejor en un archivo aparte, tests/general.test.js, porque no son de ninguna entidad concreta.
+Al final comprueba otra vez que la aplicación no ha cambiado, ejecuta npm test y actualiza evidencias/resultados-pruebas.txt.
+
+## RESPUESTA de Antigravity
+
+He probado esos dos errores de uno en uno, comprobado que ninguna de las 39 pruebas anteriores los detectaba, restaurado el código original y añadido ambas pruebas en [general.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/general.test.js).
+
+### Resumen de las dos nuevas mutaciones
+
+| # | Error introducido en `src/` | Resultado previo de `npm test` | Causa de no detección | Acción tomada |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Quitar la comprobación de JSON malformado en [errorHandler.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/middlewares/errorHandler.js) (devolvía `500` en lugar de `400`) | **Pasó** (39/39) — **No detectado** | Ninguna prueba enviaba un cuerpo con JSON sintácticamente inválido. | Código restaurado + añadida prueba en [general.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/general.test.js) |
+| 2 | Cambiar el manejador de rutas `/api` inexistentes en [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) para devolver `200` en lugar de `404` | **Pasó** (39/39) — **No detectado** | Ninguna prueba consultaba una ruta `/api/...` inexistente. | Código restaurado + añadida prueba en [general.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/general.test.js) |
+
+### Verificación final
+* `git diff src`: sin salida (y verificado directamente en [errorHandler.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/middlewares/errorHandler.js) y [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) que ambos archivos quedan exactamente igual que antes; ten en cuenta que `src/` aún no tiene commit en Git).
+* Ejecución final de `npm test`: **41 pruebas en 4 suites — 41 pasadas, 0 fallidas** (`160.90 ms`).
+* Salida completa actualizada en [resultados-pruebas.txt](file:///Users/gemmafernandez/Projects/gestion-incidencias/evidencias/resultados-pruebas.txt).
+
+![Captura](14-npm-test-final.png)

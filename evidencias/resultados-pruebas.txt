@@ -1,0 +1,61 @@
+
+> gestion-incidencias@1.0.0 test
+> node --test
+
+▶ API de Equipos (/api/equipos)
+  ✔ lista los equipos del seed ordenados por código (15.598ms)
+  ✔ devuelve un equipo existente por su id (3.750875ms)
+  ✔ devuelve 404 al consultar un equipo inexistente y 400 si el id es inválido (2.409458ms)
+  ✔ crea un equipo válido con código único y tipo permitido (4.404625ms)
+  ✔ devuelve 409 al crear un equipo con código repetido (3.293083ms)
+  ✔ devuelve 400 acumulando todos los errores si hay campos vacíos o tipo no permitido (4.232542ms)
+  ✔ edita un equipo completo con PUT manteniendo id y creado_en (2.288208ms)
+  ✔ devuelve 409 al editar un equipo con el código de otro equipo y 404 si no existe (3.28ms)
+  ✔ elimina un equipo sin incidencias asociadas y luego devuelve 404 (2.468542ms)
+  ✔ devuelve 409 indicando cuántas incidencias tiene al intentar borrar un equipo con incidencias (2.049583ms)
+  ✔ devuelve 404 al intentar borrar un equipo que no existe (1.140917ms)
+✔ API de Equipos (/api/equipos) (45.601875ms)
+▶ Comportamiento general de la API
+  ✔ devuelve 400 cuando el cuerpo de la petición contiene un JSON mal escrito (18.085667ms)
+  ✔ devuelve 404 en formato JSON al consultar una ruta /api que no existe (3.683125ms)
+✔ Comportamiento general de la API (22.190709ms)
+▶ API de Incidencias (/api/incidencias)
+  ✔ lista las incidencias ordenadas de más nuevas a más antiguas con datos de usuario y equipo (14.93175ms)
+  ✔ filtra incidencias por un único parámetro manteniendo el orden descendente (3.474791ms)
+  ✔ filtra incidencias individualmente por prioridad, usuario_id y equipo_id (4.210833ms)
+  ✔ combina varios filtros a la vez (estado, prioridad, usuario_id y equipo_id) (6.547166ms)
+  ✔ devuelve 400 cuando se pasan filtros con valores inválidos (2.047958ms)
+  ✔ devuelve una incidencia existente por id con nombre de usuario y código/nombre de equipo (3.390292ms)
+  ✔ devuelve 404 al consultar una incidencia inexistente y 400 si el id es inválido (2.0835ms)
+  ✔ crea una incidencia válida aplicando estado abierta y prioridad media por defecto (4.907208ms)
+  ✔ crea una incidencia respetando estado y prioridad explícitos cuando se envían (1.514292ms)
+  ✔ devuelve 400 indicando qué campo falla cuando usuario_id o equipo_id no existen al crear (2.197166ms)
+  ✔ devuelve 400 con todos los errores cuando faltan campos o estado/prioridad son inválidos (1.328833ms)
+  ✔ edita una incidencia completa con PUT cambiando actualizado_en pero no creado_en (1.688417ms)
+  ✔ devuelve 400 al editar si faltan estado/prioridad o si usuario_id/equipo_id no existen, y 404 si no existe (2.026167ms)
+  ✔ elimina una incidencia existente y luego devuelve 404 al consultarla (1.268958ms)
+  ✔ devuelve 404 al intentar borrar una incidencia que no existe (0.7805ms)
+✔ API de Incidencias (/api/incidencias) (53.144291ms)
+▶ API de Usuarios (/api/usuarios)
+  ✔ lista los usuarios del seed ordenados alfabéticamente por nombre (15.621375ms)
+  ✔ devuelve un usuario existente por su id (3.675625ms)
+  ✔ devuelve 404 al consultar un usuario que no existe (1.966541ms)
+  ✔ devuelve 400 al consultar un usuario con un id inválido (1.563583ms)
+  ✔ crea un usuario válido y normaliza espacios y email en minúsculas (10.232667ms)
+  ✔ devuelve 409 al crear un usuario con un email ya registrado (1.890541ms)
+  ✔ devuelve 400 acumulando todos los errores cuando los campos son inválidos (1.28225ms)
+  ✔ edita un usuario completo con PUT manteniendo id y creado_en (2.048041ms)
+  ✔ devuelve 404 al editar un usuario que no existe (1.536708ms)
+  ✔ devuelve 409 al editar un usuario usando el email de otro usuario (1.686667ms)
+  ✔ elimina un usuario sin incidencias asociadas y luego devuelve 404 al consultarlo (2.277083ms)
+  ✔ devuelve 409 indicando cuántas incidencias tiene al intentar borrar un usuario con incidencias (1.763333ms)
+  ✔ devuelve 404 al intentar borrar un usuario que no existe (1.094167ms)
+✔ API de Usuarios (/api/usuarios) (47.332125ms)
+ℹ tests 41
+ℹ suites 4
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160.904084
