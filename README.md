@@ -14,7 +14,7 @@ Aplicación web para la gestión interna de incidencias informáticas desarrolla
 
 1. **Descarga o clona el repositorio y entra en la carpeta del proyecto:**
    ```bash
-   https://github.com/Gemma-Fernandez/gestion-incidencias.git
+   git clone https://github.com/Gemma-Fernandez/gestion-incidencias.git
    cd gestion-incidencias
    ```
 2. **Instala las dependencias:**
