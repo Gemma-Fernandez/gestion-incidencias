@@ -827,3 +827,79 @@ He probado esos dos errores de uno en uno, comprobado que ninguna de las 39 prue
 * Salida completa actualizada en [resultados-pruebas.txt](file:///Users/gemmafernandez/Projects/gestion-incidencias/evidencias/resultados-pruebas.txt).
 
 ![Captura](14-npm-test-final.png)
+
+
+## INTERFAZ WEB
+
+## MI INSTRUCCION
+Ahora vamos con la parte visual. Usa la skill crear-interfaz-crud y sigue sus pasos.
+Para empezar, haz solo lo común y la pestaña de usuarios:
+- Que Express sirva la carpeta public/, así al abrir http://localhost:3000 sale la aplicación.
+- index.html con las tres pestañas. De momento solo tiene que funcionar la de Usuarios; las otras dos pueden quedarse vacías.
+- styles.css con un diseño limpio y sencillo, que se lea bien y que también se vea bien desde móvil.
+- api.js, components.js y main.js, son los que van a usar todas las pestañas.
+- usuarios.js con todo: la tabla, el formulario para crear y editar, borrar con confirmación y los mensajes de éxito y de error.
+Quiero que se pueda comprobar esto:
+1. crear un usuario con el email de otro, sale el aviso debajo del campo email.
+2. dejo campos vacíos, me avisa antes de enviar nada.
+3. intentar borrar a Laura, sale mensaje de que tiene 3 incidencias.
+4. Después de editar, el formulario vuelve a quedar en modo crear.
+Arranca el servidor con npm start y dime cómo lo pruebo. Ejecuta también npm test, para ver que no se ha roto nada de la API. De equipos e incidencias, nada todavía.
+
+## RESPUESTA de Antigravity
+Como no pago la suscripcion, Antigravity comprobo todo, pero no genero texto de confirmación detallando lo que había hecho.
+
+![Captura](15-interfaz-usuarios.png)
+
+Compruebo manualmente que se abra el navegador.
+
+![Captura](16-web-usuarios.png)
+
+## MI INSTRUCCION
+
+La pestaña de usuarios funciona muy bien, pero he visto un fallo: el botón "Cancelar edición" se ve siempre, también cuando estoy creando un usuario nuevo. Creo que es problema del css, arréglalo para que todo lo que tenga hidden quede oculto de verdad.
+Después, con la skill crear-interfaz-crud, haz las pestañas de Equipos e Incidencias igual que la de Usuarios:
+Equipos:
+- El tipo se elige en un desplegable con los tipos que permite la tabla.
+- Al borrar uno con incidencias, que salga el mensaje de cuántas tiene.
+Incidencias:
+- Que sea la pestaña que se abre al entrar en la aplicación.
+- En la tabla, que se vea el nombre del usuario y el código del equipo, y el estado y la prioridad con una etiqueta de color para distinguirlos rápido.
+- Arriba de la tabla, unos filtros por estado, prioridad, usuario y equipo, que se puedan combinar y con un botón para quitarlos.
+- En el formulario, el usuario y el equipo se eligen en desplegables cargados desde la API. Si creo, edito o borro un usuario o un equipo, los desplegables se tienen que actualizar.
+- Al crear, el estado y la prioridad vienen ya puestos en abierta y media.
+Cuando acabes, ejecuta npm test para ver que la API sigue bien y dime cómo lo pruebo.
+
+## RESPUESTA de Antigravity
+
+He corregido el fallo de `[hidden]` en el CSS y completado las pestañas de **Equipos** e **Incidencias** siguiendo [crear-interfaz-crud/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md).
+
+### Cambios realizados
+* **[styles.css](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/css/styles.css):** Añadida la regla global `[hidden] { display: none !important; }` (el `display: inline-flex` de `.btn` estaba pisando el `hidden` del navegador, por eso salía `"Cancelar edición"` al crear), estilos para la barra de filtros (`.filters-bar`), `textarea` a ancho completo y etiquetas de color (`.badge-estado-*` y `.badge-prioridad-*`).
+* **[index.html](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/index.html):** **Incidencias** queda como pestaña inicial activa; formularios únicos y tablas completas para Incidencias (con `abierta` y `media` preseleccionadas y desplegables de usuario/equipo), Usuarios y Equipos (con desplegable de `tipo`).
+* **[api.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/api.js):** Añadidos los métodos CRUD de `equipos` e `incidencias` (construyendo los query params combinables sin parámetros vacíos).
+* **[components.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/components.js):** Añadidos mapas de etiquetas, `createBadge()` y `populateSelect()` preservando selección.
+* **[equipos.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/equipos.js):** CRUD completo de equipos con `tipo` en desplegable, validación en cliente, errores `details` bajo cada campo, confirmación previa indicando código/nombre y aviso `409` indicando cuántas incidencias asociadas tiene al intentar borrar uno con incidencias.
+* **[incidencias.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/incidencias.js):** Tabla con `usuario_nombre`, `equipo_codigo` y badges de color para estado y prioridad, filtros combinables con botón `"Quitar filtros"`, valores por defecto `abierta`/`media`, carga/refresco de desplegables desde la API, edición `PUT` completa y borrado con confirmación.
+* **[usuarios.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/usuarios.js) y [main.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/main.js):** Conectado el callback `onChange` al crear, editar o borrar usuarios o equipos para refrescar automáticamente los desplegables de Incidencias, e inicio de la aplicación en la pestaña **Incidencias**.
+
+### Resultado de `npm test`
+* **41 pruebas en 4 suites — 41 pasadas, 0 fallidas** (`256.43 ms`). La API sigue intacta.
+
+### Cómo probarlo en el navegador
+1. Arranca el servidor con `npm start` (si quieres partir de los datos iniciales limpios, ejecuta antes `npm run seed`) y abre `http://localhost:3000`.
+2. **Incidencias (pestaña inicial):**
+   * Comprueba que el formulario viene con **Estado: Abierta**, **Prioridad: Media** y sin botón `"Cancelar edición"` visible.
+   * En la tabla, verifica que salen el nombre del usuario, el código del equipo y las etiquetas de color de estado y prioridad.
+   * Prueba a combinar filtros (por ejemplo, `Estado: Abierta` + `Prioridad: Crítica`) y pulsa **Quitar filtros** para recuperar las 10 incidencias.
+   * Crea una incidencia, edítala cambiando el estado (el botón `"Cancelar edición"` aparecerá al editar y desaparecerá al guardar/cancelar) y borra la que creaste de prueba.
+3. **Equipos:**
+   * En la pestaña **Equipos**, comprueba que `"Cancelar edición"` ya está oculto al entrar.
+   * Intenta crear un equipo con código repetido (`PC-INF-01`) → aviso `409` bajo el campo `codigo`.
+   * Intenta borrar `PC-INF-01` → tras confirmar, aviso `409` indicando que tiene 2 incidencias asociadas; prueba a borrar `POR-RRH-01` (o uno nuevo sin incidencias) → se elimina correctamente.
+4. **Actualización de desplegables:**
+   * Crea o edita un usuario en **Usuarios** o un equipo en **Equipos**, vuelve a **Incidencias** y comprueba que tanto los desplegables del formulario como los filtros muestran los cambios inmediatamente.
+
+![Captura](17-interfaz-completa.png)
+
+![Captura](18-web-incidencias.png)

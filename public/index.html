@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Incidencias Informáticas</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="container">
+        <h1>Gestión de Incidencias Informáticas</h1>
+        <p class="subtitle">Panel de administración de incidencias, usuarios y equipos</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <nav class="tabs" role="tablist" aria-label="Secciones principales">
+        <button
+          id="tab-incidencias"
+          class="tab-btn is-active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-incidencias"
+          data-tab="incidencias"
+        >
+          Incidencias
+        </button>
+        <button
+          id="tab-usuarios"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-usuarios"
+          data-tab="usuarios"
+        >
+          Usuarios
+        </button>
+        <button
+          id="tab-equipos"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-equipos"
+          data-tab="equipos"
+        >
+          Equipos
+        </button>
+      </nav>
+
+      <div id="app-alert" class="alert" role="alert" aria-live="polite" hidden>
+        <span id="app-alert-message"></span>
+        <button
+          id="app-alert-close"
+          class="alert-close"
+          type="button"
+          aria-label="Cerrar aviso"
+        >
+          ×
+        </button>
+      </div>
+
+      <!-- Pestaña Incidencias -->
+      <section
+        id="panel-incidencias"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-incidencias"
+      >
+        <div class="card">
+          <h2 id="incidencia-form-title">Nueva incidencia</h2>
+          <form id="incidencia-form" class="crud-form" novalidate>
+            <div class="form-grid">
+              <div class="form-field form-field-full">
+                <label for="incidencia-titulo">Título</label>
+                <input
+                  id="incidencia-titulo"
+                  name="titulo"
+                  type="text"
+                  maxlength="150"
+                  placeholder="Ej. El ordenador no enciende"
+                  required
+                />
+                <small class="field-error" data-error-for="titulo"></small>
+              </div>
+
+              <div class="form-field">
+                <label for="incidencia-estado">Estado</label>
+                <select id="incidencia-estado" name="estado" required>
+                  <option value="abierta" selected>Abierta</option>
+                  <option value="en_proceso">En proceso</option>
+                  <option value="resuelta">Resuelta</option>
+                  <option value="cerrada">Cerrada</option>
+                </select>
+                <small class="field-error" data-error-for="estado"></small>
+              </div>
+
+              <div class="form-field">
+                <label for="incidencia-prioridad">Prioridad</label>
+                <select id="incidencia-prioridad" name="prioridad" required>
+                  <option value="baja">Baja</option>
+                  <option value="media" selected>Media</option>
+                  <option value="alta">Alta</option>
+                  <option value="critica">Crítica</option>
+                </select>
+                <small class="field-error" data-error-for="prioridad"></small>
+              </div>
+
+              <div class="form-field">
+                <label for="incidencia-usuario">Usuario</label>
+                <select id="incidencia-usuario" name="usuario_id" required>
+                  <option value="">Selecciona un usuario...</option>
+                </select>
+                <small class="field-error" data-error-for="usuario_id"></small>
+              </div>
+
+              <div class="form-field">
+                <label for="incidencia-equipo">Equipo</label>
+                <select id="incidencia-equipo" name="equipo_id" required>
+                  <option value="">Selecciona un equipo...</option>
+                </select>
+                <small class="field-error" data-error-for="equipo_id"></small>
+              </div>
+
+              <div class="form-field form-field-full">
+                <label for="incidencia-descripcion">Descripción</label>
+                <textarea
+                  id="incidencia-descripcion"
+                  name="descripcion"
+                  rows="3"
+                  maxlength="2000"
+                  placeholder="Describe detalladamente el problema ocurrido..."
+                  required
+                ></textarea>
+                <small class="field-error" data-error-for="descripcion"></small>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="incidencia-submit-btn" class="btn btn-primary" type="submit">
+                Crear incidencia
+              </button>
+              <button id="incidencia-cancel-btn" class="btn btn-secondary" type="button" hidden>
+                Cancelar edición
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Listado de incidencias</h2>
+            <span id="incidencias-count" class="count-badge">0 registros</span>
+          </div>
+
+          <div class="filters-bar" aria-label="Filtros de incidencias">
+            <div class="form-field">
+              <label for="filtro-estado">Estado</label>
+              <select id="filtro-estado">
+                <option value="">Todos</option>
+                <option value="abierta">Abierta</option>
+                <option value="en_proceso">En proceso</option>
+                <option value="resuelta">Resuelta</option>
+                <option value="cerrada">Cerrada</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="filtro-prioridad">Prioridad</label>
+              <select id="filtro-prioridad">
+                <option value="">Todas</option>
+                <option value="baja">Baja</option>
+                <option value="media">Media</option>
+                <option value="alta">Alta</option>
+                <option value="critica">Crítica</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="filtro-usuario">Usuario</label>
+              <select id="filtro-usuario">
+                <option value="">Todos</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="filtro-equipo">Equipo</label>
+              <select id="filtro-equipo">
+                <option value="">Todos</option>
+              </select>
+            </div>
+
+            <div class="filter-actions">
+              <button id="filtro-limpiar-btn" class="btn btn-secondary" type="button">
+                Quitar filtros
+              </button>
+            </div>
+          </div>
+
+          <p id="incidencias-loading" class="status-message" hidden>Cargando incidencias...</p>
+          <p id="incidencias-empty" class="status-message" hidden>
+            No hay incidencias que coincidan con los criterios actuales.
+          </p>
+
+          <div id="incidencias-table-wrapper" class="table-wrapper" hidden>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Estado</th>
+                  <th>Prioridad</th>
+                  <th>Usuario</th>
+                  <th>Equipo</th>
+                  <th>Actualizada</th>
+                  <th class="actions-col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="incidencias-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pestaña Usuarios -->
+      <section
+        id="panel-usuarios"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-usuarios"
+        hidden
+      >
+        <div class="card">
+          <h2 id="usuario-form-title">Nuevo usuario</h2>
+          <form id="usuario-form" class="crud-form" novalidate>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="usuario-nombre">Nombre completo</label>
+                <input
+                  id="usuario-nombre"
+                  name="nombre"
+                  type="text"
+                  maxlength="120"
+                  autocomplete="name"
+                  placeholder="Ej. Ana García López"
+                  required
+                />
+                <small class="field-error" data-error-for="nombre"></small>
+              </div>
+
+              <div class="form-field">
+                <label for="usuario-email">Email</label>
+                <input
+                  id="usuario-email"
+                  name="email"
+                  type="email"
+                  maxlength="150"
+                  autocomplete="email"
+                  placeholder="Ej. ana.garcia@centro.es"
+                  required
+                />
+                <small class="field-error" data-error-for="email"></small>
+              </div>
+
+              <div class="form-field">
+                <label for="usuario-departamento">Departamento</label>
+                <input
+                  id="usuario-departamento"
+                  name="departamento"
+                  type="text"
+                  maxlength="100"
+                  placeholder="Ej. Informática"
+                  required
+                />
+                <small class="field-error" data-error-for="departamento"></small>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="usuario-submit-btn" class="btn btn-primary" type="submit">
+                Crear usuario
+              </button>
+              <button id="usuario-cancel-btn" class="btn btn-secondary" type="button" hidden>
+                Cancelar edición
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Listado de usuarios</h2>
+            <span id="usuarios-count" class="count-badge">0 registros</span>
+          </div>
+
+          <p id="usuarios-loading" class="status-message" hidden>Cargando usuarios...</p>
+          <p id="usuarios-empty" class="status-message" hidden>
+            No hay usuarios registrados.
+          </p>
+
+          <div id="usuarios-table-wrapper" class="table-wrapper" hidden>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Email</th>
+                  <th>Departamento</th>
+                  <th>Fecha de alta</th>
+                  <th class="actions-col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="usuarios-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pestaña Equipos -->
+      <section
+        id="panel-equipos"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-equipos"
+        hidden
+      >
+        <div class="card">
+          <h2 id="equipo-form-title">Nuevo equipo</h2>
+          <form id="equipo-form" class="crud-form" novalidate>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="equipo-codigo">Código</label>
+                <input
+                  id="equipo-codigo"
+                  name="codigo"
+                  type="text"
+                  maxlength="50"
+                  placeholder="Ej. PC-INF-02"
+                  required
+                />
+                <small class="field-error" data-error-for="codigo"></small>
+              </div>
+
+              <div class="form-field">
+                <label for="equipo-nombre">Nombre</label>
+                <input
+                  id="equipo-nombre"
+                  name="nombre"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Ej. Portátil Lenovo ThinkPad"
+                  required
+                />
+                <small class="field-error" data-error-for="nombre"></small>
+              </div>
+
+              <div class="form-field">
+                <label for="equipo-tipo">Tipo</label>
+                <select id="equipo-tipo" name="tipo" required>
+                  <option value="">Selecciona un tipo...</option>
+                  <option value="sobremesa">Sobremesa</option>
+                  <option value="portatil">Portátil</option>
+                  <option value="impresora">Impresora</option>
+                  <option value="red">Red</option>
+                  <option value="otro">Otro</option>
+                </select>
+                <small class="field-error" data-error-for="tipo"></small>
+              </div>
+
+              <div class="form-field">
+                <label for="equipo-ubicacion">Ubicación</label>
+                <input
+                  id="equipo-ubicacion"
+                  name="ubicacion"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Ej. Aula 101"
+                  required
+                />
+                <small class="field-error" data-error-for="ubicacion"></small>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="equipo-submit-btn" class="btn btn-primary" type="submit">
+                Crear equipo
+              </button>
+              <button id="equipo-cancel-btn" class="btn btn-secondary" type="button" hidden>
+                Cancelar edición
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Listado de equipos</h2>
+            <span id="equipos-count" class="count-badge">0 registros</span>
+          </div>
+
+          <p id="equipos-loading" class="status-message" hidden>Cargando equipos...</p>
+          <p id="equipos-empty" class="status-message" hidden>
+            No hay equipos registrados.
+          </p>
+
+          <div id="equipos-table-wrapper" class="table-wrapper" hidden>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Nombre</th>
+                  <th>Tipo</th>
+                  <th>Ubicación</th>
+                  <th>Fecha de alta</th>
+                  <th class="actions-col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="equipos-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-dialog-title">
+      <div class="confirm-dialog-content">
+        <h3 id="confirm-dialog-title">Confirmar eliminación</h3>
+        <p id="confirm-dialog-message"></p>
+        <div class="confirm-dialog-actions">
+          <button id="confirm-cancel-btn" class="btn btn-secondary" type="button">
+            Cancelar
+          </button>
+          <button id="confirm-accept-btn" class="btn btn-danger" type="button">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
