@@ -271,7 +271,7 @@ Todas las respuestas de error tendrán un formato JSON uniforme, por ejemplo: `{
 
 ## 8. Fases de desarrollo en orden
 
-1. **Fase 1 — Planificación (actual):** Definición y aprobación de `PLAN.md`.
+1. **Fase 1 — Planificación (completada):** Definición y aprobación de `PLAN.md`.
 2. **Fase 2 — Skills del proyecto (`.agents/skills/`):** Creación de las skills específicas del repositorio antes de escribir código (convenciones de API/validación/SQLite, arquitectura del frontend vanilla SPA y pautas de testing con `node --test` + `supertest`).
 3. **Fase 3 — Base del proyecto y capa de datos:** Inicialización de `package.json` con `"type": "module"` y scripts (`start`, `test`, `seed`), instalación de `express`, `better-sqlite3` y `supertest`, creación de `src/config/db.js` (con creación automática de `data/`), `src/db/schema.sql` y el archivo obligatorio `src/db/seed.sql` ejecutable mediante `npm run seed`.
 4. **Fase 4 — Backend API REST:** Implementación de validadores propios (`src/validators/`), middlewares (`validate.js`, `errorHandler.js`), repositorios (`src/repositories/`), controladores (`src/controllers/`), rutas (`src/routes/`), `src/app.js` y `src/server.js`.

@@ -166,6 +166,8 @@ Definir estas 6 cuestiones ahora te evitará rehacer rutas, tablas o pantallas a
 
 Si me respondes a estos puntos (o me confirmas con qué opciones te quedas), el siguiente paso puede ser definir exactamente los endpoints de la API y empezar con el esquema de base de datos cuando tú me lo indiques.
 
+![Captura](01-instalacion.png)
+
 ## MI DECISION
 Estas son mis deciciones:
 Respecto a la pregunta numero 1- No habrá autenticacion, será acceso directo. Sin login.
@@ -331,7 +333,7 @@ En cuanto me confirmes estos tres puntos, cerramos el diseño definitivo y pasam
 
 
 ## MI DECISION
-1-De Node.js usa la version que hay instalada en este equipo, la v24.11.1 
+1-De Node.js usa la version que hay instalada en este equipo, la v24.11.1, se me olvido añadirla antes.
 2-Respecto a los campos: 
 -Usuarios: nombre, email y departamento. Sin login, un rol no serviría para nada.
 -Equipos: codigo, nombre, tipo y ubicacion. Quitaría estado: se confunde con el de la incidencia y añade trabajo. 
@@ -386,7 +388,7 @@ Crea PLAN.md en la raíz del proyecto, en español, con estos apartados:
 
 ## RESPUESTA de Antigravity
 
-He creado únicamente el archivo [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md) en la raíz del proyecto, en español y con los 8 apartados solicitados:
+He creado únicamente el archivo [PLAN.md](../PLAN.md) en la raíz del proyecto, en español y con los 8 apartados solicitados:
 
 1. **Descripción de la aplicación** (acceso directo sin login).
 2. **Funcionalidades** (CRUD completo de las 3 entidades, `PUT` completo, filtros combinables, validación y bloqueo de borrado `409`).
@@ -413,18 +415,22 @@ He revisado PLAN.md y quiero corregir estos puntos. Modifica SOLO ese archivo:
 Al terminar, resume qué líneas has cambiado. No crees otros archivos ni escribas código.
 
 ## RESPUESTA de Antigravity
-He actualizado únicamente [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md) sin crear otros archivos ni escribir código. Este es el resumen de las líneas modificadas:
+He actualizado únicamente [PLAN.md](../PLAN.md) sin crear otros archivos ni escribir código. Este es el resumen de las líneas modificadas:
 
-* [Línea 44](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L44): Se especifica que el backend usará **ES Modules (`"type": "module"`)** y no CommonJS.
-* [Línea 49](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L49): Se aclara que no usar framework en el frontend es una decisión propia y didáctica, no un requisito del enunciado.
-* [Líneas 69–70](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L69-L70), [línea 78](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L78) y [línea 98](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L98): Se añade que la aplicación creará `data/` automáticamente si no existe (porque Git no guarda carpetas vacías) y que `seed.sql` contiene datos de prueba obligatorios cargados con `npm run seed`.
-* [Líneas 179–180](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L179-L180): Se actualizan las etiquetas del diagrama Mermaid a `USUARIOS ||--o{ INCIDENCIAS : "abre"` y `EQUIPOS ||--o{ INCIDENCIAS : "tiene"`.
-* [Línea 221](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L221) y [línea 230](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L230): Se fija la ordenación de `GET /api/usuarios` por `nombre` y de `GET /api/equipos` por `codigo`.
-* [Línea 241](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L241): En `POST /api/incidencias`, se elimina el `404` y queda `400` cuando `usuario_id` o `equipo_id` no existen.
-* [Líneas 251–254](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L251-L254): Se actualiza el criterio 1 de la sección 7 para comprobar la creación automática de `data/` y la carga obligatoria de `src/db/seed.sql` con `npm run seed`.
-* [Línea 276](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md#L276): Se actualiza la Fase 3 con `"type": "module"`, el script `seed`, la creación automática de `data/` y el `seed.sql` obligatorio.
+* [Línea 44](../PLAN.md#L44): Se especifica que el backend usará **ES Modules (`"type": "module"`)** y no CommonJS.
+* [Línea 49](../PLAN.md#L49): Se aclara que no usar framework en el frontend es una decisión propia y didáctica, no un requisito del enunciado.
+* [Líneas 69–70](../PLAN.md#L69-L70), [línea 78](../PLAN.md#L78) y [línea 98](../PLAN.md#L98): Se añade que la aplicación creará `data/` automáticamente si no existe (porque Git no guarda carpetas vacías) y que `seed.sql` contiene datos de prueba obligatorios cargados con `npm run seed`.
+* [Líneas 179–180](../PLAN.md#L179-L180): Se actualizan las etiquetas del diagrama Mermaid a `USUARIOS ||--o{ INCIDENCIAS : "abre"` y `EQUIPOS ||--o{ INCIDENCIAS : "tiene"`.
+* [Línea 221](../PLAN.md#L221) y [línea 230](../PLAN.md#L230): Se fija la ordenación de `GET /api/usuarios` por `nombre` y de `GET /api/equipos` por `codigo`.
+* [Línea 241](../PLAN.md#L241): En `POST /api/incidencias`, se elimina el `404` y queda `400` cuando `usuario_id` o `equipo_id` no existen.
+* [Líneas 251–254](../PLAN.md#L251-L254): Se actualiza el criterio 1 de la sección 7 para comprobar la creación automática de `data/` y la carga obligatoria de `src/db/seed.sql` con `npm run seed`.
+* [Línea 276](../PLAN.md#L276): Se actualiza la Fase 3 con `"type": "module"`, el script `seed`, la creación automática de `data/` y el `seed.sql` obligatorio.
 
 ![Captura](03b-correcciones-plan.png)
+
+## MI DECISION 
+Compruebo que en PLAN.md esten todos los apartados del enunciado. 
+Veo que estan todos, pero hay unos detalles mal, así que decido que se corrigan antes de programar nada para que el error no se repita en todo el codigo. 
 
 ## SKILL 1- Endpoints REST
 
@@ -448,7 +454,7 @@ No escribas código de la aplicación ni crees otros archivos.
 
 ## RESPUESTA de Antigravity
 
-He creado únicamente el archivo [.agents/skills/crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md) en español y alineado con [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md), sin crear otros archivos ni escribir código de la aplicación.
+He creado únicamente el archivo [.agents/skills/crear-endpoint-rest/SKILL.md](../.agents/skills/crear-endpoint-rest/SKILL.md) en español y alineado con [PLAN.md](../PLAN.md), sin crear otros archivos ni escribir código de la aplicación.
 
 Incluye:
 * Cabecera YAML con `name: crear-endpoint-rest` y `description` indicando qué hace y cuándo aplicarla.
@@ -478,13 +484,18 @@ No escribas código de la aplicación ni crees otros archivos.
 
 ## RESPUESTA de Antigravity
 
-He creado únicamente el archivo [.agents/skills/crear-interfaz-crud/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md) en español y coherente con [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md) y con [.agents/skills/crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md), sin crear otros archivos ni escribir código de la aplicación.
+He creado únicamente el archivo [.agents/skills/crear-interfaz-crud/SKILL.md](../.agents/skills/crear-interfaz-crud/SKILL.md) en español y coherente con [PLAN.md](../PLAN.md) y con [.agents/skills/crear-endpoint-rest/SKILL.md](../.agents/skills/crear-endpoint-rest/SKILL.md), sin crear otros archivos ni escribir código de la aplicación.
 
 Incluye:
 * Cabecera YAML con `name: crear-interfaz-crud` y `description` explicando qué hace y cuándo usarla.
 * Los 11 puntos solicitados: objetivo, pasos en orden para añadir una pantalla (`index.html` → `api.js` → `components.js` → módulo de entidad → `main.js` → `styles.css`), tabla con editar/eliminar y estados de carga/lista vacía, formulario único crear/editar con `<label for="...">` y `PUT` completo, validación previa y pintado de `details` junto a cada campo, confirmación propia indicando el registro a borrar, mensajes de éxito y error visibles (incluidos los `409`), reutilización (`fetch` solo en `api.js`, comunes en `components.js`), conversión de fechas UTC de SQLite a hora local, prohibiciones (sin frameworks, sin `innerHTML` para datos del usuario y sin `alert()`), ejemplo genérico con `productos` y lista de comprobación final.
 
 ![Captura](05-skill-interfaz.png)
+
+## MI DECISION
+
+Compruebo que las skills cubrieran todo lo que había pedido y sirvan para cualquier entidad. Las dos estaban copletas y bien organizadas. 
+Decido lanzarlas por separado para  revisar cada una antes de seguir.
 
 ## CORRECIONES SKILLS
 
@@ -506,20 +517,25 @@ He modificado únicamente los dos archivos `SKILL.md` solicitados, sin crear otr
 
 ### Resumen de cambios
 
-#### 1. [.agents/skills/crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md)
-* **Sección 8 ([líneas 102–105](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md#L102-L105)):** Se indica como regla general comprobar primero explícitamente en controladores y repositorios (existencia de `:id`, claves foráneas, duplicados e hijos asociados) para dar mensajes claros, y se detalla la traducción en `errorHandler` como segunda protección:
+#### 1. [.agents/skills/crear-endpoint-rest/SKILL.md](../.agents/skills/crear-endpoint-rest/SKILL.md)
+* **Sección 8 ([líneas 102–105](../.agents/skills/crear-endpoint-rest/SKILL.md#L102-L105)):** Se indica como regla general comprobar primero explícitamente en controladores y repositorios (existencia de `:id`, claves foráneas, duplicados e hijos asociados) para dar mensajes claros, y se detalla la traducción en `errorHandler` como segunda protección:
   * `SQLITE_CONSTRAINT_UNIQUE` → `409 Conflict`
   * `SQLITE_CONSTRAINT_TRIGGER` → `409 Conflict` (`better-sqlite3` al intentar borrar un registro con hijos y `ON DELETE RESTRICT`)
   * `SQLITE_CONSTRAINT_FOREIGNKEY` → `400 Bad Request`
-* **Lista de comprobación ([línea 165](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md#L165)):** Se añade el punto de comprobación explícita + segunda protección SQLite en `errorHandler`.
+* **Lista de comprobación ([línea 165](../.agents/skills/crear-endpoint-rest/SKILL.md#L165)):** Se añade el punto de comprobación explícita + segunda protección SQLite en `errorHandler`.
 
-#### 2. [.agents/skills/crear-interfaz-crud/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md)
-* **Sección 3 ([línea 42](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md#L42)):** Se añade la norma de recargar siempre la tabla desde la API (`GET /api/<recursos>`) tras crear, editar o eliminar.
-* **Sección 4 ([líneas 51–53](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md#L51-L53)):** Se añade la función `resetForm()` (vacía el formulario, limpia errores, pone `editingId = null`, restaura título/botón y se invoca al guardar, cancelar o eliminar el registro en edición) y la desactivación del botón de envío durante el guardado con reactivación en `finally`.
-* **Sección 11 — Ejemplo genérico ([líneas 137–224](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md#L137-L224)):** Se actualiza el ejemplo de `productos` con `validateProducto()`, `resetForm()`, `loadProductos()` tras crear/editar/eliminar, llamada a `resetForm()` si se borra el registro que se está editando y bloqueo/desbloqueo del botón de envío.
-* **Lista de comprobación ([líneas 231–234](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md#L231-L234)):** Se añaden los puntos de recarga tras mutaciones, `resetForm()` y desactivación del botón durante el guardado.
+#### 2. [.agents/skills/crear-interfaz-crud/SKILL.md](../.agents/skills/crear-interfaz-crud/SKILL.md)
+* **Sección 3 ([línea 42](../.agents/skills/crear-interfaz-crud/SKILL.md#L42)):** Se añade la norma de recargar siempre la tabla desde la API (`GET /api/<recursos>`) tras crear, editar o eliminar.
+* **Sección 4 ([líneas 51–53](../.agents/skills/crear-interfaz-crud/SKILL.md#L51-L53)):** Se añade la función `resetForm()` (vacía el formulario, limpia errores, pone `editingId = null`, restaura título/botón y se invoca al guardar, cancelar o eliminar el registro en edición) y la desactivación del botón de envío durante el guardado con reactivación en `finally`.
+* **Sección 11 — Ejemplo genérico ([líneas 137–224](../.agents/skills/crear-interfaz-crud/SKILL.md#L137-L224)):** Se actualiza el ejemplo de `productos` con `validateProducto()`, `resetForm()`, `loadProductos()` tras crear/editar/eliminar, llamada a `resetForm()` si se borra el registro que se está editando y bloqueo/desbloqueo del botón de envío.
+* **Lista de comprobación ([líneas 231–234](../.agents/skills/crear-interfaz-crud/SKILL.md#L231-L234)):** Se añaden los puntos de recarga tras mutaciones, `resetForm()` y desactivación del botón durante el guardado.
 
 ![Captura](05b-correcciones-skill.png)
+
+## MI DECISION
+Compruebo los errores que daría SQLite al borrar un usuario con incidencias, y el ejemplo de la interfaz.
+Faltaba un error y la API daba error 500 en evz de 409. 
+Se corrige porque Antigravity copia los ejemplos de las skills y el codigo mal se repetirá. 
 
 ## BASE DE DATOS
 
@@ -553,7 +569,7 @@ Antes de crear ningún archivo ni ejecutar comandos, te detallo los 5 archivos q
    * Incluirá también una función auxiliar para aplicar `src/db/schema.sql` sobre la conexión abierta (reutilizable luego en `server.js`, `seed.js` y tests).
 
 3. **`src/db/schema.sql`**
-   * Crea con `CREATE TABLE IF NOT EXISTS` las tres tablas definidas en [PLAN.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/PLAN.md):
+   * Crea con `CREATE TABLE IF NOT EXISTS` las tres tablas definidas en [PLAN.md](../PLAN.md):
      * `usuarios` (`id`, `nombre`, `email` `UNIQUE`, `departamento`, `creado_en`).
      * `equipos` (`id`, `codigo` `UNIQUE`, `nombre`, `tipo` con `CHECK` para `sobremesa`, `portatil`, `impresora`, `red`, `otro`, `ubicacion`, `creado_en`).
      * `incidencias` (`id`, `titulo`, `descripcion`, `estado` con defecto `'abierta'` y `CHECK`, `prioridad` con defecto `'media'` y `CHECK`, `usuario_id` y `equipo_id` con `FOREIGN KEY ... ON DELETE RESTRICT`, `creado_en`, `actualizado_en`).
@@ -577,6 +593,9 @@ En cuanto me confirmes que estás de acuerdo, creo estos 5 archivos y ejecuto `n
 
 ![Captura](07-bd-creada.png)
 
+## MI DECISION
+Compruebo la propuesta de archivos, faltaba algunos detalles como formato de fecha, que fallaria la ordenacion, y se pide a Antigravity el formato SQlite y una ruta fija desde la carpeta del proyecto porque sino se crearia otra base de datos vacia.
+
 ## LA API con usuarios
 
 ## MI INSTRUCCION
@@ -597,12 +616,12 @@ Enséñame qué respuesta y qué código da cada caso. Después, vuelve a dejar 
 
 ## RESPUESTA de Antigravity
 
-Siguiendo [crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md) paso a paso, he implementado las piezas comunes de la API, el recurso completo `/api/usuarios`, `app.js` y `server.js` (sin tocar equipos, incidencias ni la parte visual).
+Siguiendo [crear-endpoint-rest/SKILL.md](../.agents/skills/crear-endpoint-rest/SKILL.md) paso a paso, he implementado las piezas comunes de la API, el recurso completo `/api/usuarios`, `app.js` y `server.js` (sin tocar equipos, incidencias ni la parte visual).
 
 ### Archivos creados
-* **Comunes:** [common.validator.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/validators/common.validator.js), [validate.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/middlewares/validate.js) y [errorHandler.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/middlewares/errorHandler.js).
-* **Usuarios:** [usuario.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/usuario.repo.js), [usuario.validator.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/validators/usuario.validator.js), [usuario.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/usuario.controller.js) y [usuario.routes.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/routes/usuario.routes.js).
-* **Aplicación y servidor:** [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) y [server.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/server.js) (que inicializa la BD con `initDatabase()` creando las tablas si no existen).
+* **Comunes:** [common.validator.js](../src/validators/common.validator.js), [validate.js](../src/middlewares/validate.js) y [errorHandler.js](../src/middlewares/errorHandler.js).
+* **Usuarios:** [usuario.repo.js](../src/repositories/usuario.repo.js), [usuario.validator.js](../src/validators/usuario.validator.js), [usuario.controller.js](../src/controllers/usuario.controller.js) y [usuario.routes.js](../src/routes/usuario.routes.js).
+* **Aplicación y servidor:** [app.js](../src/app.js) y [server.js](../src/server.js) (que inicializa la BD con `initDatabase()` creando las tablas si no existen).
 
 ---
 
@@ -653,6 +672,9 @@ Siguiendo [crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/g
 
 ![Captura](09-pruebas-usuarios.png)
 
+## MI DECISION
+Pido que se comprueben los casos de CURL de usuario, y todo da el codigo correcto. Decido empezar solo por usuarios para comprobar que todo funciona correctamente antes de probarlo en las otras entidades.
+
 ## LA API con equipos e incidencias
 
 ## MI INSTRUCCION
@@ -675,12 +697,12 @@ Cuando acabes, prueba con curl lo importante:
 Enséñame los resultados y luego deja los datos como estaban con npm run seed. De la parte visual, nada todavía
 
 ## RESPUESTA de Antigravity
-Siguiendo [crear-endpoint-rest/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-endpoint-rest/SKILL.md), he implementado los endpoints REST completos de **Equipos** e **Incidencias** y los he registrado en [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) (sin tocar todavía la parte visual).
+Siguiendo [crear-endpoint-rest/SKILL.md](../.agents/skills/crear-endpoint-rest/SKILL.md), he implementado los endpoints REST completos de **Equipos** e **Incidencias** y los he registrado en [app.js](../src/app.js) (sin tocar todavía la parte visual).
 
 ### Archivos creados y modificados
-* **Equipos:** [equipo.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/equipo.repo.js), [equipo.validator.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/validators/equipo.validator.js), [equipo.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/equipo.controller.js) y [equipo.routes.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/routes/equipo.routes.js).
-* **Incidencias:** [incidencia.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/incidencia.repo.js), [incidencia.validator.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/validators/incidencia.validator.js), [incidencia.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/incidencia.controller.js) y [incidencia.routes.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/routes/incidencia.routes.js).
-* **Registro:** [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) (`/api/equipos` y `/api/incidencias`).
+* **Equipos:** [equipo.repo.js](../src/repositories/equipo.repo.js), [equipo.validator.js](../src/validators/equipo.validator.js), [equipo.controller.js](../src/controllers/equipo.controller.js) y [equipo.routes.js](../src/routes/equipo.routes.js).
+* **Incidencias:** [incidencia.repo.js](../src/repositories/incidencia.repo.js), [incidencia.validator.js](../src/validators/incidencia.validator.js), [incidencia.controller.js](../src/controllers/incidencia.controller.js) y [incidencia.routes.js](../src/routes/incidencia.routes.js).
+* **Registro:** [app.js](../src/app.js) (`/api/equipos` y `/api/incidencias`).
 
 ---
 
@@ -738,6 +760,9 @@ Tras detener el servidor, he ejecutado `npm run seed` y los datos en `data/incid
 
 ![Captura](11-pruebas-equipos-incidencias.png)
 
+## MI DECISION
+Se comprueban los filtros y las fechas al editar, todo funciona correctamente. Se detallan las reglas de incidencias porque es la entidad más delicada.
+
 ## PRUEBAS automaticas
 
 ## MI INSTRUCCION
@@ -753,18 +778,18 @@ Cuando todo pase, guarda la salida completa de npm test en evidencias/resultados
 
 ## RESPUESTA de Antigravity
 
-He creado la suite completa de pruebas automatizadas de la API con `node --test` y `supertest`, ejecutado `npm test` y guardado la salida completa en [resultados-pruebas.txt](file:///Users/gemmafernandez/Projects/gestion-incidencias/evidencias/resultados-pruebas.txt).
+He creado la suite completa de pruebas automatizadas de la API con `node --test` y `supertest`, ejecutado `npm test` y guardado la salida completa en [resultados-pruebas.txt](../evidencias/resultados-pruebas.txt).
 
 ### Archivos creados
-* [testContext.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/helpers/testContext.js): crea para cada prueba una BD SQLite nueva en memoria (`':memory:'`) con `schema.sql` y `seed.sql` cargados, evitando tocar `data/incidencias.db` y aislando cada test mediante `beforeEach` / `afterEach`.
-* [usuarios.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/usuarios.test.js) (**13 pruebas**): listado ordenado por `nombre`, consulta por `id` (`200`, `404`, `400`), creación válida y normalización (`201`), email duplicado (`409`), acumulación de errores de validación (`400`), edición `PUT` (`200`, `404`, `409`), borrado sin incidencias (`204` + `404` posterior), bloqueo de borrado con incidencias indicando el número exacto (`409`) y borrado de inexistente (`404`).
-* [equipos.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/equipos.test.js) (**11 pruebas**): listado ordenado por `codigo`, consulta por `id` (`200`, `404`, `400`), creación válida (`201`), código duplicado (`409`), campos vacíos o `tipo` no permitido (`400`), edición `PUT` (`200`, `409`, `404`), borrado sin incidencias (`204` + `404` posterior), bloqueo de borrado con incidencias indicando cuántas tiene (`409`) y borrado de inexistente (`404`).
-* [incidencias.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/incidencias.test.js) (**13 pruebas**): listado ordenado por `creado_en DESC, id DESC` con `usuario_nombre`, `equipo_codigo` y `equipo_nombre`, filtros individuales y combinados (`estado`, `prioridad`, `usuario_id`, `equipo_id`), filtros con valores inválidos (`400`), consulta por `id` (`200`, `404`, `400`), creación con valores por defecto (`abierta` / `media`), referencias `usuario_id`/`equipo_id` inexistentes (`400` indicando qué campo falla), errores acumulados de validación (`400`), edición completa `PUT` verificando transición libre de estado y cambio en `actualizado_en` sin modificar `creado_en`, validaciones/`404` en `PUT` y borrado (`204`, `404`).
+* [testContext.js](../tests/helpers/testContext.js): crea para cada prueba una BD SQLite nueva en memoria (`':memory:'`) con `schema.sql` y `seed.sql` cargados, evitando tocar `data/incidencias.db` y aislando cada test mediante `beforeEach` / `afterEach`.
+* [usuarios.test.js](../tests/usuarios.test.js) (**13 pruebas**): listado ordenado por `nombre`, consulta por `id` (`200`, `404`, `400`), creación válida y normalización (`201`), email duplicado (`409`), acumulación de errores de validación (`400`), edición `PUT` (`200`, `404`, `409`), borrado sin incidencias (`204` + `404` posterior), bloqueo de borrado con incidencias indicando el número exacto (`409`) y borrado de inexistente (`404`).
+* [equipos.test.js](../tests/equipos.test.js) (**11 pruebas**): listado ordenado por `codigo`, consulta por `id` (`200`, `404`, `400`), creación válida (`201`), código duplicado (`409`), campos vacíos o `tipo` no permitido (`400`), edición `PUT` (`200`, `409`, `404`), borrado sin incidencias (`204` + `404` posterior), bloqueo de borrado con incidencias indicando cuántas tiene (`409`) y borrado de inexistente (`404`).
+* [incidencias.test.js](../tests/incidencias.test.js) (**13 pruebas**): listado ordenado por `creado_en DESC, id DESC` con `usuario_nombre`, `equipo_codigo` y `equipo_nombre`, filtros individuales y combinados (`estado`, `prioridad`, `usuario_id`, `equipo_id`), filtros con valores inválidos (`400`), consulta por `id` (`200`, `404`, `400`), creación con valores por defecto (`abierta` / `media`), referencias `usuario_id`/`equipo_id` inexistentes (`400` indicando qué campo falla), errores acumulados de validación (`400`), edición completa `PUT` verificando transición libre de estado y cambio en `actualizado_en` sin modificar `creado_en`, validaciones/`404` en `PUT` y borrado (`204`, `404`).
 
 ### Resultado de `npm test` y errores encontrados
 * **Resultado:** **37 pruebas en 3 suites — 37 pasadas, 0 fallidas** (`195.11 ms`).
 * **Errores encontrados:** Ningún fallo en la aplicación ni en las pruebas (todas las aserciones pasaron a la primera sin modificar ni relajar ningún test; únicamente hubo que autorizar la ejecución de `npm test` fuera del sandbox de red para permitir la conexión loopback `127.0.0.1` de `supertest`).
-* Salida íntegra guardada en [resultados-pruebas.txt](file:///Users/gemmafernandez/Projects/gestion-incidencias/evidencias/resultados-pruebas.txt).
+* Salida íntegra guardada en [resultados-pruebas.txt](../evidencias/resultados-pruebas.txt).
 
 Cuando quieras, pasamos a la **Fase 6** (Frontend SPA en `public/`).
 
@@ -789,16 +814,16 @@ He probado las suites introduciendo **5 errores intencionados de uno en uno** en
 
 | # | Error introducido en `src/` | Resultado de `npm test` | Prueba(s) que lo detectaron / análisis | Acción tomada |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Eliminar la comprobación explícita de incidencias al borrar usuario en [usuario.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/usuario.controller.js) | **Falló** (36 pasan, **1 falla**) | `tests/usuarios.test.js`: *devuelve 409 indicando cuántas incidencias tiene...* (saltó `SQLITE_CONSTRAINT_TRIGGER` como segunda protección, pero no incluía el conteo exacto `"3 incidencias asociadas"`). | Código restaurado |
-| 2 | Invertir la ordenación de incidencias a `ASC` en [incidencia.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/incidencia.repo.js) | **Falló** (35 pasan, **2 fallan**) | `tests/incidencias.test.js`: *lista las incidencias ordenadas de más nuevas a más antiguas...* y *filtra incidencias por un único parámetro manteniendo el orden descendente*. | Código restaurado |
-| 3 | Quitar `actualizado_en = datetime('now')` en `update()` de [incidencia.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/incidencia.repo.js) | **Falló** (36 pasan, **1 falla**) | `tests/incidencias.test.js`: *edita una incidencia completa con PUT cambiando actualizado_en pero no creado_en*. | Código restaurado |
-| 4 | Ignorar el filtro `equipo_id` en `findAll()` de [incidencia.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/incidencia.repo.js) | **Pasó** (37/37) — **No detectado** | Faltaba probar `equipo_id` de forma aislada (en el filtro combinado de 4 campos `estado=resuelta&prioridad=alta&usuario_id=4&equipo_id=5`, los tres primeros filtros ya dejaban únicamente la incidencia `9`). | Código restaurado + añadida prueba de filtros individuales (`prioridad`, `usuario_id`, `equipo_id`) y `usuario_id + equipo_id` en [incidencias.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/incidencias.test.js) |
-| 5 | Ignorar `estado` y `prioridad` enviados en `create()` de [incidencia.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/incidencia.controller.js) forzando `'abierta'`/`'media'` | **Pasó** (37/37) — **No detectado** | Solo se probaba `POST /api/incidencias` omitiendo ambos campos (valores por defecto), sin ningún test que enviara valores explícitos distintos. | Código restaurado + añadida prueba de `POST` con `estado` y `prioridad` explícitos en [incidencias.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/incidencias.test.js) |
+| 1 | Eliminar la comprobación explícita de incidencias al borrar usuario en [usuario.controller.js](../src/controllers/usuario.controller.js) | **Falló** (36 pasan, **1 falla**) | `tests/usuarios.test.js`: *devuelve 409 indicando cuántas incidencias tiene...* (saltó `SQLITE_CONSTRAINT_TRIGGER` como segunda protección, pero no incluía el conteo exacto `"3 incidencias asociadas"`). | Código restaurado |
+| 2 | Invertir la ordenación de incidencias a `ASC` en [incidencia.repo.js](../src/repositories/incidencia.repo.js) | **Falló** (35 pasan, **2 fallan**) | `tests/incidencias.test.js`: *lista las incidencias ordenadas de más nuevas a más antiguas...* y *filtra incidencias por un único parámetro manteniendo el orden descendente*. | Código restaurado |
+| 3 | Quitar `actualizado_en = datetime('now')` en `update()` de [incidencia.repo.js](../src/repositories/incidencia.repo.js) | **Falló** (36 pasan, **1 falla**) | `tests/incidencias.test.js`: *edita una incidencia completa con PUT cambiando actualizado_en pero no creado_en*. | Código restaurado |
+| 4 | Ignorar el filtro `equipo_id` en `findAll()` de [incidencia.repo.js](../src/repositories/incidencia.repo.js) | **Pasó** (37/37) — **No detectado** | Faltaba probar `equipo_id` de forma aislada (en el filtro combinado de 4 campos `estado=resuelta&prioridad=alta&usuario_id=4&equipo_id=5`, los tres primeros filtros ya dejaban únicamente la incidencia `9`). | Código restaurado + añadida prueba de filtros individuales (`prioridad`, `usuario_id`, `equipo_id`) y `usuario_id + equipo_id` en [incidencias.test.js](../tests/incidencias.test.js) |
+| 5 | Ignorar `estado` y `prioridad` enviados en `create()` de [incidencia.controller.js](../src/controllers/incidencia.controller.js) forzando `'abierta'`/`'media'` | **Pasó** (37/37) — **No detectado** | Solo se probaba `POST /api/incidencias` omitiendo ambos campos (valores por defecto), sin ningún test que enviara valores explícitos distintos. | Código restaurado + añadida prueba de `POST` con `estado` y `prioridad` explícitos en [incidencias.test.js](../tests/incidencias.test.js) |
 
 ### Verificación final
-* Código de `src/` comprobado íntegramente igual que antes de las mutaciones ([usuario.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/usuario.controller.js), [incidencia.repo.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/repositories/incidencia.repo.js), [incidencia.controller.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/controllers/incidencia.controller.js)).
+* Código de `src/` comprobado íntegramente igual que antes de las mutaciones ([usuario.controller.js](../src/controllers/usuario.controller.js), [incidencia.repo.js](../src/repositories/incidencia.repo.js), [incidencia.controller.js](../src/controllers/incidencia.controller.js)).
 * Ejecución final de `npm test`: **39 pruebas en 3 suites — 39 pasadas, 0 fallidas** (`187.52 ms`).
-* Salida completa guardada en [resultados-pruebas.txt](file:///Users/gemmafernandez/Projects/gestion-incidencias/evidencias/resultados-pruebas.txt).
+* Salida completa guardada en [resultados-pruebas.txt](../evidencias/resultados-pruebas.txt).
 
 ![Captura](13-npm-test.png)
 
@@ -812,22 +837,26 @@ Al final comprueba otra vez que la aplicación no ha cambiado, ejecuta npm test 
 
 ## RESPUESTA de Antigravity
 
-He probado esos dos errores de uno en uno, comprobado que ninguna de las 39 pruebas anteriores los detectaba, restaurado el código original y añadido ambas pruebas en [general.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/general.test.js).
+He probado esos dos errores de uno en uno, comprobado que ninguna de las 39 pruebas anteriores los detectaba, restaurado el código original y añadido ambas pruebas en [general.test.js](../tests/general.test.js).
 
 ### Resumen de las dos nuevas mutaciones
 
 | # | Error introducido en `src/` | Resultado previo de `npm test` | Causa de no detección | Acción tomada |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Quitar la comprobación de JSON malformado en [errorHandler.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/middlewares/errorHandler.js) (devolvía `500` en lugar de `400`) | **Pasó** (39/39) — **No detectado** | Ninguna prueba enviaba un cuerpo con JSON sintácticamente inválido. | Código restaurado + añadida prueba en [general.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/general.test.js) |
-| 2 | Cambiar el manejador de rutas `/api` inexistentes en [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) para devolver `200` en lugar de `404` | **Pasó** (39/39) — **No detectado** | Ninguna prueba consultaba una ruta `/api/...` inexistente. | Código restaurado + añadida prueba en [general.test.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/tests/general.test.js) |
+| 1 | Quitar la comprobación de JSON malformado en [errorHandler.js](../src/middlewares/errorHandler.js) (devolvía `500` en lugar de `400`) | **Pasó** (39/39) — **No detectado** | Ninguna prueba enviaba un cuerpo con JSON sintácticamente inválido. | Código restaurado + añadida prueba en [general.test.js](../tests/general.test.js) |
+| 2 | Cambiar el manejador de rutas `/api` inexistentes en [app.js](../src/app.js) para devolver `200` en lugar de `404` | **Pasó** (39/39) — **No detectado** | Ninguna prueba consultaba una ruta `/api/...` inexistente. | Código restaurado + añadida prueba en [general.test.js](../tests/general.test.js) |
 
 ### Verificación final
-* `git diff src`: sin salida (y verificado directamente en [errorHandler.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/middlewares/errorHandler.js) y [app.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/src/app.js) que ambos archivos quedan exactamente igual que antes; ten en cuenta que `src/` aún no tiene commit en Git).
+* `git diff src`: sin salida (y verificado directamente en [errorHandler.js](../src/middlewares/errorHandler.js) y [app.js](../src/app.js) que ambos archivos quedan exactamente igual que antes; ten en cuenta que `src/` aún no tiene commit en Git).
 * Ejecución final de `npm test`: **41 pruebas en 4 suites — 41 pasadas, 0 fallidas** (`160.90 ms`).
-* Salida completa actualizada en [resultados-pruebas.txt](file:///Users/gemmafernandez/Projects/gestion-incidencias/evidencias/resultados-pruebas.txt).
+* Salida completa actualizada en [resultados-pruebas.txt](../evidencias/resultados-pruebas.txt).
 
 ![Captura](14-npm-test-final.png)
 
+## MI DECISION
+Se comprueban que las 37 pruebas detecten errores de verdad metiendo fallos a proposito. Como se ve que detecta 5 de 7, no detecta por ejemplo JSON mal escrito, ruta inexistente o filtro por equipo, se pide que se añadan las pruebas.
+Se comprueba con git diff que la aplicacion no ha cambiado. 
+Pasan 41 pruebas.
 
 ## INTERFAZ WEB
 
@@ -872,16 +901,16 @@ Cuando acabes, ejecuta npm test para ver que la API sigue bien y dime cómo lo p
 
 ## RESPUESTA de Antigravity
 
-He corregido el fallo de `[hidden]` en el CSS y completado las pestañas de **Equipos** e **Incidencias** siguiendo [crear-interfaz-crud/SKILL.md](file:///Users/gemmafernandez/Projects/gestion-incidencias/.agents/skills/crear-interfaz-crud/SKILL.md).
+He corregido el fallo de `[hidden]` en el CSS y completado las pestañas de **Equipos** e **Incidencias** siguiendo [crear-interfaz-crud/SKILL.md](../.agents/skills/crear-interfaz-crud/SKILL.md).
 
 ### Cambios realizados
-* **[styles.css](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/css/styles.css):** Añadida la regla global `[hidden] { display: none !important; }` (el `display: inline-flex` de `.btn` estaba pisando el `hidden` del navegador, por eso salía `"Cancelar edición"` al crear), estilos para la barra de filtros (`.filters-bar`), `textarea` a ancho completo y etiquetas de color (`.badge-estado-*` y `.badge-prioridad-*`).
-* **[index.html](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/index.html):** **Incidencias** queda como pestaña inicial activa; formularios únicos y tablas completas para Incidencias (con `abierta` y `media` preseleccionadas y desplegables de usuario/equipo), Usuarios y Equipos (con desplegable de `tipo`).
-* **[api.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/api.js):** Añadidos los métodos CRUD de `equipos` e `incidencias` (construyendo los query params combinables sin parámetros vacíos).
-* **[components.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/components.js):** Añadidos mapas de etiquetas, `createBadge()` y `populateSelect()` preservando selección.
-* **[equipos.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/equipos.js):** CRUD completo de equipos con `tipo` en desplegable, validación en cliente, errores `details` bajo cada campo, confirmación previa indicando código/nombre y aviso `409` indicando cuántas incidencias asociadas tiene al intentar borrar uno con incidencias.
-* **[incidencias.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/incidencias.js):** Tabla con `usuario_nombre`, `equipo_codigo` y badges de color para estado y prioridad, filtros combinables con botón `"Quitar filtros"`, valores por defecto `abierta`/`media`, carga/refresco de desplegables desde la API, edición `PUT` completa y borrado con confirmación.
-* **[usuarios.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/usuarios.js) y [main.js](file:///Users/gemmafernandez/Projects/gestion-incidencias/public/js/main.js):** Conectado el callback `onChange` al crear, editar o borrar usuarios o equipos para refrescar automáticamente los desplegables de Incidencias, e inicio de la aplicación en la pestaña **Incidencias**.
+* **[styles.css](../public/css/styles.css):** Añadida la regla global `[hidden] { display: none !important; }` (el `display: inline-flex` de `.btn` estaba pisando el `hidden` del navegador, por eso salía `"Cancelar edición"` al crear), estilos para la barra de filtros (`.filters-bar`), `textarea` a ancho completo y etiquetas de color (`.badge-estado-*` y `.badge-prioridad-*`).
+* **[index.html](../public/index.html):** **Incidencias** queda como pestaña inicial activa; formularios únicos y tablas completas para Incidencias (con `abierta` y `media` preseleccionadas y desplegables de usuario/equipo), Usuarios y Equipos (con desplegable de `tipo`).
+* **[api.js](../public/js/api.js):** Añadidos los métodos CRUD de `equipos` e `incidencias` (construyendo los query params combinables sin parámetros vacíos).
+* **[components.js](../public/js/components.js):** Añadidos mapas de etiquetas, `createBadge()` y `populateSelect()` preservando selección.
+* **[equipos.js](../public/js/equipos.js):** CRUD completo de equipos con `tipo` en desplegable, validación en cliente, errores `details` bajo cada campo, confirmación previa indicando código/nombre y aviso `409` indicando cuántas incidencias asociadas tiene al intentar borrar uno con incidencias.
+* **[incidencias.js](../public/js/incidencias.js):** Tabla con `usuario_nombre`, `equipo_codigo` y badges de color para estado y prioridad, filtros combinables con botón `"Quitar filtros"`, valores por defecto `abierta`/`media`, carga/refresco de desplegables desde la API, edición `PUT` completa y borrado con confirmación.
+* **[usuarios.js](../public/js/usuarios.js) y [main.js](../public/js/main.js):** Conectado el callback `onChange` al crear, editar o borrar usuarios o equipos para refrescar automáticamente los desplegables de Incidencias, e inicio de la aplicación en la pestaña **Incidencias**.
 
 ### Resultado de `npm test`
 * **41 pruebas en 4 suites — 41 pasadas, 0 fallidas** (`256.43 ms`). La API sigue intacta.
@@ -903,3 +932,37 @@ He corregido el fallo de `[hidden]` en el CSS y completado las pestañas de **Eq
 ![Captura](17-interfaz-completa.png)
 
 ![Captura](18-web-incidencias.png)
+
+## MI DECISION
+Se piden 4 comprobaciones en el navegador. Se empieza con la entidad usuarios para revusar el patron, despues se arregla el botón cancelar edicion que se veia siempre por un error en CSS y despues se pide en un mismo mensaje que se hagan las otras dos pestañas que faltan, para ahorrar recursos.
+
+## README
+
+## MI INSTRUCCION
+Ya está toda la aplicación. Ahora necesito el README.md en la raíz del proyecto, en español.
+Tiene que explicar:
+- Qué es la aplicación, en dos o tres frases.
+- Qué hace falta tener instalado (Node 24).
+- Cómo instalarla y arrancarla paso a paso desde cero, como si la descargara alguien que no la conoce.
+- Cómo ejecutar las pruebas con npm test y dónde están los resultados guardados.
+- La lista de endpoints de la API, resumida en tabla.
+- Cómo están organizadas las carpetas, y para qué sirve cada una.
+- Qué son las Skills de .agents/skills/, para qué sirve cada una y cómo se han usado durante el desarrollo.
+- Que en PLAN.md está la planificación y en evidencias/ las conversaciones con Antigravity, las capturas y los resultados de las pruebas.
+- Qué hacer si algo falla.
+Que sea claro y no muy largo. No cambies nada más del proyecto.
+
+## RESPUESTA de Antigravity
+
+He creado [README.md](../README.md) en la raíz del proyecto, en español y sin modificar ningún otro archivo.
+
+Incluye de forma clara y concisa:
+* Descripción breve de la aplicación y requisito de **Node.js 24**.
+* Guía paso a paso desde cero (`npm install`, `npm run seed`, `npm start` y acceso en `http://localhost:3000`).
+* Cómo ejecutar las **41 pruebas** con `npm test` (BD en memoria aislada) y ubicación de los resultados en [evidencias/resultados-pruebas.txt](../evidencias/resultados-pruebas.txt).
+* Tabla resumen con todos los endpoints de `/api/usuarios`, `/api/equipos` y `/api/incidencias`.
+* Estructura de carpetas y propósito de cada directorio.
+* Explicación de las Skills en `.agents/skills/` (`crear-endpoint-rest` y `crear-interfaz-crud`) y su uso durante el desarrollo, además de la referencia a [PLAN.md](../PLAN.md) y `evidencias/`.
+* Solución de problemas frecuentes (puerto `3000` ocupado, errores de compilación de `better-sqlite3` en `npm install` y restauración de datos con `npm run seed`).
+
+![Captura](19-readme.png)
